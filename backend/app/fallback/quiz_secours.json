@@ -1,0 +1,64 @@
+{
+  "quizzes": [
+    {
+      "title": "Quiz de secours : réseaux",
+      "questions": [
+        {
+          "statement": "Quel protocole de transport est orienté connexion ?",
+          "options": [
+            {"label": "A", "content": "UDP"},
+            {"label": "B", "content": "TCP"},
+            {"label": "C", "content": "ICMP"},
+            {"label": "D", "content": "ARP"}
+          ],
+          "correct_label": "B",
+          "explanation": "TCP établit une connexion avant l'échange de données."
+        },
+        {
+          "statement": "Combien de bits comporte une adresse IPv4 ?",
+          "options": [
+            {"label": "A", "content": "16 bits"},
+            {"label": "B", "content": "32 bits"},
+            {"label": "C", "content": "64 bits"},
+            {"label": "D", "content": "128 bits"}
+          ],
+          "correct_label": "B",
+          "explanation": "Une adresse IPv4 est codée sur 32 bits."
+        },
+        {
+          "statement": "Quel est le rôle principal du protocole DNS ?",
+          "options": [
+            {"label": "A", "content": "Traduire un nom de domaine en adresse IP"},
+            {"label": "B", "content": "Chiffrer les échanges"},
+            {"label": "C", "content": "Attribuer une adresse IP"},
+            {"label": "D", "content": "Mesurer la latence"}
+          ],
+          "correct_label": "A",
+          "explanation": "DNS associe les noms de domaine aux adresses IP."
+        },
+        {
+          "statement": "Quel port est utilisé par défaut par HTTPS ?",
+          "options": [
+            {"label": "A", "content": "80"},
+            {"label": "B", "content": "21"},
+            {"label": "C", "content": "443"},
+            {"label": "D", "content": "25"}
+          ],
+          "correct_label": "C",
+          "explanation": "HTTPS utilise le port 443 par défaut."
+        },
+        {
+          "statement": "Que signifie l'acronyme LAN ?",
+          "options": [
+            {"label": "A", "content": "Local Area Network"},
+            {"label": "B", "content": "Large Access Node"},
+            {"label": "C", "content": "Link Analysis Name"},
+            {"label": "D", "content": "Logical Address Network"}
+          ],
+          "correct_label": "A",
+          "explanation": "LAN signifie Local Area Network, un réseau local."
+        }
+      ]
+    }
+  ]
+}
