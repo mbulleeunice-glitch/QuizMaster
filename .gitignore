@@ -1,0 +1,31 @@
+# --- Android / Gradle --------------------------------------------------------
+.gradle/
+build/
+*/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# --- Backend Python ----------------------------------------------------------
+backend/.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets et bases locales — NE JAMAIS COMMITER
+backend/.env
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Systeme ----------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
