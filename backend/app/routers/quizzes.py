@@ -1,34 +1,11 @@
-"""Routes des quiz (BF-06 à BF-09).
-
-Le routeur est protégé par JWT (``get_current_user``).
-
-À implémenter par : OLAMA (génération IA + secours), EVINA (persistance) et
-MBULE (intégration, MBU-06). Endpoints attendus (§5.5 à §5.7) :
-
-- POST /quizzes/generate     : génère un quiz de 5 questions
-- GET  /quizzes/{id}         : récupère un quiz sans les bonnes réponses
-- POST /quizzes/{id}/submit  : soumet les réponses et renvoie la correction
-
-Le squelette est volontairement vide jusqu'à l'intégration des services.
-"""
-
-from fastapi import APIRouter, Depends
-
-from app.core.deps import get_current_user
-
-router = APIRouter(
-    prefix="/quizzes",
-    tags=["Quiz"],
-    dependencies=[Depends(get_current_user)],
-)
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.database import get_db                       # EVINA
-from app.dependencies import get_current_user         # MBULE
-from app.errors import AppError
-from app.models import Course, Option, Question, Quiz  # EVINA
+from app.core.deps import get_current_user
+from app.core.errors import AppError
+from app.database import get_db
+from app.models import Course, Option, Question, Quiz
 from app.services.quiz_service import TextTooShortError, generate_questions
 
 router = APIRouter(prefix="/quizzes", tags=["quizzes"])
@@ -46,12 +23,12 @@ def generate_quiz(body: GenerateIn, db: Session = Depends(get_db), user=Depends(
         .first()
     )
     if course is None:
-        raise AppError(404, "COURS_INTROUVABLE", "Cours introuvable")
+        raise AppError(404, "Cours introuvable", "COURS_INTROUVABLE")
 
     try:
         source, questions = generate_questions(course.extracted_text)
     except TextTooShortError as exc:
-        raise AppError(422, "TEXTE_INSUFFISANT", str(exc))
+        raise AppError(422, str(exc), "TEXTE_INSUFFISANT")
 
     quiz = Quiz(user_id=user.id, course_id=course.id, title=f"Quiz : {course.title}", source=source)
     db.add(quiz)
@@ -76,7 +53,6 @@ def generate_quiz(body: GenerateIn, db: Session = Depends(get_db), user=Depends(
                 is_correct=(opt["label"] == q["correct_label"]),
             ))
 
-        # La réponse ne contient JAMAIS la bonne réponse
         response_questions.append({
             "id": str(question.id),
             "position": position,

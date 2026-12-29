@@ -1,6 +1,6 @@
 import logging
 
-from app.config import settings
+from app.core.config import settings
 from app.services.ai_client import AIError, AIQuotaError, generate_raw_json
 from app.services.fallback import pick_fallback_questions
 from app.services.prompt import build_prompt
