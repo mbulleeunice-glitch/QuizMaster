@@ -15,6 +15,9 @@ commun sur lequel les modules des autres membres viennent se greffer.
 | MBU-04 | `POST /auth/register`, `POST /auth/login`, JWT + bcrypt | ✔ |
 | MBU-05 | Protection JWT, format d'erreur unique `{"detail", "code"}` | ✔ |
 | MBU-06 | Points d'intégration prêts (routeurs protégés, `services/`) | squelette |
+| EVI-03 | Modèles des sept tables et contraintes d'intégrité | ✔ |
+| EVI-04 | Persistance : `POST /courses/upload`, `GET /courses`, `GET /statistics` | ✔ |
+| EVI-05 | Migrations Alembic (PostgreSQL et SQLite) | ✔ |
 
 ## 2. Structure
 
@@ -28,16 +31,18 @@ backend/
 │   │   ├── deps.py             get_current_user (routes protégées)
 │   │   └── errors.py           Format d'erreur normalisé + gestionnaires
 │   ├── db/database.py          Engine, session, Base, get_db, init_db
-│   ├── models/user.py          Table users (les 6 autres : EVINA)
-│   ├── schemas/auth.py         Schémas Pydantic d'authentification
+│   ├── models/                 Les sept tables (user, course, quiz, attempt)
+│   ├── schemas/                Schémas Pydantic (auth, course, statistics)
 │   ├── routers/
 │   │   ├── auth.py             register / login / me
-│   │   ├── courses.py          squelette protégé (à compléter)
+│   │   ├── courses.py          import et liste des cours
 │   │   ├── quizzes.py          squelette protégé (à compléter)
-│   │   └── statistics.py       squelette protégé (à compléter)
+│   │   └── statistics.py       moyenne, meilleur score, historique
 │   ├── exercices/              Routes de formation MBU-02
-│   └── services/               Emplacement des services (extraction, IA, score)
-├── tests/                      pytest — 22 tests verts
+│   └── services/               extraction.py (IA et score à intégrer)
+├── migrations/                 Migrations Alembic
+├── alembic.ini
+├── tests/                      pytest — 52 tests verts
 ├── requirements.txt            Dépendances de production
 ├── requirements-dev.txt        + pytest / httpx
 ├── .env.example                Modèle de configuration (à copier en .env)
@@ -74,8 +79,22 @@ ou double-cliquer `demarrer_backend.bat`.
 - Santé : http://127.0.0.1:8000/health
 - Depuis l'émulateur Android : `http://10.0.2.2:8000/api/v1`
 
-Au premier démarrage, les tables manquantes sont créées automatiquement
-(développement). En production, appliquer les migrations SQL d'EVINA.
+Avec SQLite, les tables manquantes sont créées au démarrage. Avec PostgreSQL,
+renseigner `DATABASE_URL` dans `.env`, puis appliquer les migrations avant de
+lancer l'API :
+
+```bat
+.venv\Scripts\python.exe -m alembic upgrade head
+```
+
+Après avoir modifié un modèle, créer la migration sur une base PostgreSQL à
+jour, puis la relire :
+
+```bat
+.venv\Scripts\python.exe -m alembic revision --autogenerate -m "description"
+```
+
+Le schéma est décrit dans `documentation/base_de_donnees.md`.
 
 ## 5. Contrat d'authentification
 
@@ -139,11 +158,10 @@ développement et ne nécessite pas PostgreSQL.
 
 ## 7. Intégration des autres modules
 
-- **EVINA (EVI-03/04/05)** : ajouter les modèles dans `app/models/`, compléter
-  `app/db/database.py` si besoin et fournir les migrations SQL/Alembic.
-- **OLAMA (OLA-03/04/05/07)** : créer `services/extraction.py`,
-  `services/ai_client.py`, `services/validation.py`, puis ajouter les routes
-  dans `app/routers/quizzes.py` (déjà protégé par JWT).
+- **OLAMA (OLA-04/05/07)** : `services/extraction.py` est intégré. Il reste à
+  reprendre `ai_client.py`, `validation.py`, `quiz_service.py` et la route de
+  génération dans `app/routers/quizzes.py` (déjà protégé par JWT). Les modèles
+  s'importent avec `from app.models import Course, Option, Question, Quiz`.
 - **NGWA / ESSAMBA** : consommer `/api/v1/auth/*` ; utiliser
   `http://10.0.2.2:8000/api/v1` depuis l'émulateur.
 - **NDINGA** : importer les routes dans la collection Postman (`/docs` fournit
