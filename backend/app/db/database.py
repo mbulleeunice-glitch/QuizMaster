@@ -42,11 +42,14 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def init_db() -> None:
-    """Crée les tables manquantes (développement local).
+    """Crée les tables manquantes sur SQLite (développement local).
 
-    En production, les migrations sont gérées par Alembic ou par les scripts
-    SQL versionnés d'EVINA (EVI-05).
+    Sur PostgreSQL, le schéma est géré uniquement par Alembic (EVI-05) :
+    ``alembic upgrade head``. Créer les tables ici ferait échouer la migration.
     """
+    if not settings.is_sqlite:
+        return
+
     # Import nécessaire pour enregistrer les modèles dans les métadonnées.
     from app import models  # noqa: F401
 
