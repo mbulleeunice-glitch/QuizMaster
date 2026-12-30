@@ -35,8 +35,8 @@ def extract_text(content: bytes, file_type: str) -> str:
 
     raw = raw.replace("\x00", "").encode("utf-8", errors="ignore").decode("utf-8")
     lines = [line.strip() for line in raw.splitlines() if line.strip()]
-    text = "\n".join(lines)[: settings.max_text_chars]
+    text = "\n".join(lines)
 
     if not text:
-        raise AppError(422, "Aucun texte exploitable n'a été extrait.", "TEXTE_VIDE")
+        raise AppError(422, "Aucun texte exploitable n'a été extrait.", "VALIDATION_ERROR")
     return text

@@ -54,6 +54,9 @@ class Settings(BaseSettings):
 
     # --- Intelligence artificielle (utilisée par le module d'OLAMA) ----------
     ai_provider: str = "gemini"
+    # Modèle réellement disponible pour les nouveaux comptes Google
+    # (gemini-2.5-flash renvoie désormais 404 NOT_FOUND).
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_api_key: str | None = None
     groq_api_key: str | None = None
     ai_timeout_seconds: float = 30.0
