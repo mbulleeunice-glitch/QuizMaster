@@ -13,6 +13,8 @@ _TEST_DIR = Path(tempfile.mkdtemp(prefix="quizmaster-tests-"))
 os.environ["DATABASE_URL"] = f"sqlite:///{(_TEST_DIR / 'test.db').as_posix()}"
 os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
 os.environ["ACCESS_TOKEN_EXPIRE_MINUTES"] = "60"
+# Les tests n'appellent jamais Gemini : mode simulé imposé par la suite.
+os.environ["AI_PROVIDER"] = "mock"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

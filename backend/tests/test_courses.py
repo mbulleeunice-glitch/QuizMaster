@@ -27,6 +27,10 @@ def upload(client, headers, name="cours.md", content=b"# TCP\nContenu", title="R
         ("COURS.PDF", make_pdf("Cours TCP"), "pdf"),
         ("cours.docx", make_docx("Cours TCP"), "docx"),
     ],
+    # Sans identifiant court, pytest reprend les octets du PDF/DOCX dans le
+    # nom de test et dépasse la limite de 32767 caractères d'une variable
+    # d'environnement (PYTEST_CURRENT_TEST).
+    ids=["md", "pdf", "docx"],
 )
 def test_upload_accepts_supported_formats(client, auth_headers, name, content, file_type):
     response = upload(client, auth_headers, name, content)
