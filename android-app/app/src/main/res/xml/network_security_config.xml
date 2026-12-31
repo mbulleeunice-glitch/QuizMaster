@@ -1,0 +1,6 @@
+<network-security-config>
+    <!-- HTTP en clair pour la démo locale uniquement. Téléphone réel : ajouter l'IP du PC -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>
