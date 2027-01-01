@@ -25,6 +25,10 @@ backend/.env
 *.db
 *.sqlite
 *.sqlite3
+*.jks
+*.keystore
+# APK : livrable local (livrables/), jamais versionné
+*.apk
 
 # --- Systeme ----------------------------------------------------------------
 .DS_Store

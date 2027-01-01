@@ -1,2 +1,57 @@
-# QuizMaster
-Générateur intelligent de quiz à partir des supports de cours
+# QuizMaster — SUP'PTIC, groupe 8
+
+Application Android qui transforme des cours (PDF, DOCX, Markdown) en QCM de
+5 questions générés par IA (Gemini côté serveur, Groq en alternatif, quiz de
+secours automatique en cas d'échec), avec correction, conseils de révision,
+historique et statistiques.
+
+## Structure
+
+```text
+android-app/     Application Android finale (Java/XML, Retrofit/OkHttp)
+backend/         API FastAPI (auth JWT, cours, quiz, statistiques)
+database/        Script de création PostgreSQL (généré des migrations)
+documentation/   Contrats, architecture, déploiement, tests, guides
+livrables/       Script SQL et APK de démonstration (non versionné)
+```
+
+## Backend en local
+
+```bat
+cd backend
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+copy .env.example .env
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+- Mode `mock` (`AI_PROVIDER=mock` dans `.env`) : aucun appel réseau, pour
+  développer et tester (`python -m pytest -q` : 98 tests).
+- Mode `gemini` : renseigner `GEMINI_API_KEY` dans `.env` (jamais commité).
+  Détails : `backend/README.md`.
+
+## Application Android (debug)
+
+```bat
+cd android-app
+gradlew assembleDebug
+```
+
+Debug → émulateur `http://10.0.2.2:8000/api/v1/` ; release → service Render
+HTTPS (URL unique dans `android-app/app/build.gradle`, voir
+`documentation/deploiement.md`).
+
+## Production
+
+Backend FastAPI sur Render + PostgreSQL Neon + Gemini côté serveur :
+procédure complète dans `documentation/deploiement.md`. URL de production :
+`https://quizmaster-backend.onrender.com/api/v1/` (à confirmer après création
+du service Render). L'APK de démonstration est copié dans `livrables/`
+lorsque le build réussit (fichier non versionné).
+
+## Documentation
+
+- Utilisation : `documentation/guide_utilisation.md`
+- Architecture : `documentation/architecture.md`
+- Tests : `documentation/rapport_tests.md`
+- Livrables : `documentation/livrables.md`
