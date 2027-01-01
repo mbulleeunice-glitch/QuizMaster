@@ -10,5 +10,8 @@
         </activity>
         <activity android:name=".ui.RegisterActivity"/>
         <activity android:name=".ui.HomeActivity"/>
+        <activity android:name=".ui.QuizActivity"/>
+        <activity android:name=".ui.ResultsActivity"/>
+        <activity android:name=".ui.StatisticsActivity"/>
     </application>
 </manifest>

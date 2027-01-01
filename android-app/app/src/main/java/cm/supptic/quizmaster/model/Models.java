@@ -31,8 +31,16 @@ public class Models {
     public static class Option { public String label, content; }
     public static class Question { public String id, statement; public int position; public List<Option> options; }
     public static class Quiz { public String id, title, source; public List<Question> questions; }
-    public static class Correction { public String question_id, correct_label, explanation; public boolean is_correct; }
-    public static class Result { public int score, total; public double percentage; public List<Correction> corrections; }
+    public static class Correction {
+        public String question_id, correct_label, explanation, advice;
+        public boolean is_correct;
+    }
+    public static class Result {
+        public String attempt_id;
+        public int score, total;
+        public double percentage;
+        public List<Correction> corrections;
+    }
     public static class Attempt { public String quiz_id, title, submitted_at; public double percentage; }
     public static class Statistics {
         public int total_attempts;

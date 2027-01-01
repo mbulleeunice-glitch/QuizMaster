@@ -3,6 +3,7 @@ package cm.supptic.quizmaster.network;
 import android.content.Context;
 import android.content.Intent;
 import java.util.concurrent.TimeUnit;
+import cm.supptic.quizmaster.BuildConfig;
 import cm.supptic.quizmaster.ui.LoginActivity;
 import cm.supptic.quizmaster.util.TokenStore;
 import okhttp3.OkHttpClient;
@@ -12,15 +13,20 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class ApiClient {
-    private static final String BASE_URL = "http://127.0.0.1:8000/api/v1/";
+    // URL selon le type de build (BuildConfig) : émulateur en debug,
+    // HTTPS Render en release. Délais >= 120 s pour couvrir le réveil
+    // du service gratuit Render (voir documentation/deploiement.md).
+    private static final String BASE_URL = BuildConfig.API_BASE_URL;
     private static ApiService service;
 
     public static synchronized ApiService get(Context context) {
         if (service != null) return service;
         Context app = context.getApplicationContext();
         OkHttpClient http = new OkHttpClient.Builder()
-            .readTimeout(60, TimeUnit.SECONDS)
-            .writeTimeout(60, TimeUnit.SECONDS)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(120, TimeUnit.SECONDS)
+            .writeTimeout(120, TimeUnit.SECONDS)
+            .callTimeout(180, TimeUnit.SECONDS)
             .addInterceptor(chain -> {
                 Request request = chain.request();
                 String path = request.url().encodedPath();

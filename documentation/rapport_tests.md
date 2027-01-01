@@ -41,7 +41,18 @@ Exécutés via le client de test FastAPI contre l'application réelle
 | Perte de connexion pendant le parcours Android | message clair, réessai, cache local | implémenté (`StatisticsActivity`, `LocalCache`), non exercé sur émulateur dans cet environnement | Non testé |
 | Parcours Android complet sur le backend déployé | inscription → … → statistiques | backend non déployé (comptes Render/Neon hors de portée de l'agent) | Non testé |
 
-## 3. Base de données PostgreSQL
+## 3. Tests unitaires et build Android
+
+- `testDebugUnitTest` : tests unitaires du parsing des DTO (dont `advice`
+  présent/null) et de la gestion du jeton (`ModelsTest`, `TokenStoreTest`)
+  — verts.
+- `assembleDebug` : **BUILD SUCCESSFUL** le 2027-01-01 (Gradle 8.10.2,
+  AGP 8.8.0 ; un premier essai avec AGP 8.7.3 avait échoué sur le
+  téléchargement `dl.google.com`). APK debug copié dans
+  `livrables/quizmaster-debug.apk` (non versionné). Aucun APK signé release
+  n'a été produit. Le parcours sur émulateur/téléphone réel reste à faire.
+
+## 4. Base de données PostgreSQL
 
 - `database/creation_postgresql.sql` régénéré depuis les migrations
   (`alembic upgrade head --sql`, configuration PostgreSQL).
@@ -51,7 +62,7 @@ Exécutés via le client de test FastAPI contre l'application réelle
   seconde base vide → `0002`. Conteneur supprimé après test.
 - `test_migrations.py` passe avec SQLite.
 
-## 4. Métriques IA
+## 5. Métriques IA
 
 Non mesurées : aucune clé Gemini valide dans cet environnement et le proxy
 bloque `generativelanguage.googleapis.com`. Protocole fourni dans
@@ -59,7 +70,7 @@ bloque `generativelanguage.googleapis.com`. Protocole fourni dans
 taux de repli — à mesurer après déploiement). Conformité JSON et exactitude
 des scores : vérifiées par les tests automatisés ci-dessus (mode mock).
 
-## 5. Erreurs détectées et corrigées pendant la finalisation
+## 6. Erreurs détectées et corrigées pendant la finalisation
 
 - `advice` absent de la sortie IA, du modèle, du secours et de la correction
   → ajout complet (prompt `quiz_v2`, validation, migration `0002`, secours,

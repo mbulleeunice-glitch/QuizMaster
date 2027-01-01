@@ -2,7 +2,7 @@
 
 | Livrable | Statut | Emplacement | Reste à faire |
 |---|---|---|---|
-| APK Android | En attente du résultat du build de finalisation | `livrables/` (copie de l'APK debug si le build réussit) | Build sur un poste disposant des dépendances ; APK signé release seulement hors dépôt |
+| APK Android | Terminé : build debug réussi (2027-01-01, `testDebugUnitTest` + `assembleDebug`), APK copié en local dans `livrables/quizmaster-debug.apk` (non versionné, règle du dépôt) | `livrables/quizmaster-debug.apk` ; sortie Gradle `android-app/app/build/outputs/apk/debug/` | APK signé release seulement hors dépôt ; test sur téléphone réel |
 | Code source Android | Terminé (module final `android-app/`) | `android-app/` | Test sur téléphone réel |
 | Code source backend | Terminé (98 tests verts, voir rapport) | `backend/` | Déploiement effectif |
 | Scripts PostgreSQL (EVINA) | Terminé et **testé sur PostgreSQL 16 réel** (Docker) | `database/creation_postgresql.sql`, copie `livrables/script_creation_bd.sql` | Rejeu sur la base Neon créée par un humain |

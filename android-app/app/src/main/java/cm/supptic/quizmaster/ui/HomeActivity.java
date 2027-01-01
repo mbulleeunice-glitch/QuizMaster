@@ -1,5 +1,6 @@
 package cm.supptic.quizmaster.ui;
 
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -24,6 +25,7 @@ import okhttp3.RequestBody;
 public class HomeActivity extends AppCompatActivity {
     private static final int MAX_SIZE = 5 * 1024 * 1024;
     private ArrayAdapter<String> adapter;
+    private final java.util.List<Course> courses = new ArrayList<>();
     private Button upload;
 
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
@@ -38,6 +40,10 @@ public class HomeActivity extends AppCompatActivity {
         upload = findViewById(R.id.upload);
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>());
         ((ListView) findViewById(R.id.courses)).setAdapter(adapter);
+        ((ListView) findViewById(R.id.courses)).setOnItemClickListener((parent, view, position, id) ->
+                generateQuiz(courses.get(position)));
+        findViewById(R.id.stats).setOnClickListener(v ->
+                startActivity(new Intent(this, StatisticsActivity.class)));
 
         upload.setOnClickListener(v -> picker.launch(new String[]{"*/*"}));
         findViewById(R.id.logout).setOnClickListener(v -> {
@@ -51,11 +57,47 @@ public class HomeActivity extends AppCompatActivity {
         loadCourses();
     }
 
+    /** Génération du quiz : la première requête peut être lente (réveil du serveur gratuit). */
+    private void generateQuiz(Course course) {
+        ProgressDialog dialog = new ProgressDialog(this);
+        dialog.setTitle("Génération du quiz…");
+        dialog.setMessage("Le serveur peut mettre environ une minute à se réveiller "
+                + "lors d'une première requête. Merci de patienter.");
+        dialog.setCancelable(false);
+        dialog.show();
+        ApiClient.get(this).generate(new GenerateRequest(course.id))
+                .enqueue(new ApiCallback<Quiz>(this) {
+            @Override public void onDone() { dialog.dismiss(); }
+            @Override public void onSuccess(Quiz quiz) {
+                ArrayList<String> ids = new ArrayList<>(), statements = new ArrayList<>(),
+                        options = new ArrayList<>();
+                for (Question question : quiz.questions) {
+                    ids.add(question.id);
+                    statements.add(question.statement);
+                    for (Option option : question.options) {
+                        options.add(option.label + "|" + option.content);
+                    }
+                }
+                Intent intent = new Intent(HomeActivity.this, QuizActivity.class);
+                intent.putExtra(QuizActivity.EXTRA_QUIZ_ID, quiz.id);
+                intent.putExtra(QuizActivity.EXTRA_SOURCE, quiz.source);
+                intent.putStringArrayListExtra(QuizActivity.EXTRA_QUESTION_IDS, ids);
+                intent.putStringArrayListExtra(QuizActivity.EXTRA_STATEMENTS, statements);
+                intent.putStringArrayListExtra(QuizActivity.EXTRA_OPTIONS, options);
+                startActivity(intent);
+            }
+        });
+    }
+
     private void loadCourses() {
         ApiClient.get(this).courses().enqueue(new ApiCallback<CourseList>(this) {
             @Override public void onSuccess(CourseList list) {
                 adapter.clear();
-                for (Course c : list.items) adapter.add(c.title + " (" + c.file_type + ")");
+                courses.clear();
+                for (Course c : list.items) {
+                    courses.add(c);
+                    adapter.add(c.title + " (" + c.file_type + ")");
+                }
             }
         });
     }

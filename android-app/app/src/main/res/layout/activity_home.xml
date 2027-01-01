@@ -13,9 +13,19 @@
       android:layout_width="match_parent" android:layout_height="wrap_content"
       android:text="Importer un cours"/>
 
+  <TextView
+      android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:text="Mes cours — touchez un cours pour générer son quiz"
+      android:textSize="16sp"/>
+
   <ListView android:id="@+id/courses"
       android:layout_width="match_parent" android:layout_height="0dp"
       android:layout_weight="1"/>
+
+  <Button android:id="@+id/stats"
+      android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:text="Historique et statistiques"/>
 
   <Button android:id="@+id/logout"
       android:layout_width="match_parent" android:layout_height="wrap_content"
