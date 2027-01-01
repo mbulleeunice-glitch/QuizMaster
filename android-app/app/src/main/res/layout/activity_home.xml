@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true"
+    android:padding="24dp">
+
+  <TextView android:id="@+id/welcome"
+      android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:text="Bienvenue" android:textSize="22sp"/>
+
+  <Button android:id="@+id/upload"
+      android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:text="Importer un cours"/>
+
+  <ListView android:id="@+id/courses"
+      android:layout_width="match_parent" android:layout_height="0dp"
+      android:layout_weight="1"/>
+
+  <Button android:id="@+id/logout"
+      android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:text="Se déconnecter"/>
+</LinearLayout>
