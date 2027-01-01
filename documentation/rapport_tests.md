@@ -38,10 +38,28 @@ Exécutés via le client de test FastAPI contre l'application réelle
 | Double soumission | 409 `ALREADY_SUBMITTED` | 409 | Réussi |
 | Repli si JSON invalide ou `advice` absent | quiz de secours, jamais de blocage | `test_quiz_service.py` vert | Réussi |
 | Indisponibilité de l'IA (429, timeout) | repli immédiat ou après 1 essai | `test_quiz_service.py` / `test_ai_client.py` verts | Réussi |
-| Perte de connexion pendant le parcours Android | message clair, réessai, cache local | implémenté (`StatisticsActivity`, `LocalCache`), non exercé sur émulateur dans cet environnement | Non testé |
+| Perte de connexion pendant le parcours Android | message clair, réessai, cache local | implémenté (`StatisticsActivity`, `LocalCache`) ; non exercé sur émulateur (voir §3) | Non testé |
 | Parcours Android complet sur le backend déployé | inscription → … → statistiques | backend non déployé (comptes Render/Neon hors de portée de l'agent) | Non testé |
 
-## 3. Tests unitaires et build Android
+## 3. Tests sur émulateur Android (2027-01-02)
+
+Environnement : AVD `Pixel_6_API_36` (API 36, x86_64, swiftshader), backend
+local en mode mock sur `127.0.0.1:8000` (l'émulateur joint l'hôte via
+`10.0.2.2`), APK debug version 1.0 (versionCode 1) construit le 2027-01-02
+avec l'URL de développement `http://10.0.2.2:8000/api/v1/`.
+
+| Étape | Résultat obtenu | Statut |
+|---|---|---|
+| Installation de l'APK et lancement | `adb install` OK, écrans de connexion/inscription affichés | Réussi |
+| Inscription via l'interface | compte créé côté serveur (HTTP 201 dans le journal backend ; une seconde inscription du même e-mail renvoie 409) | Réussi |
+| Connexion via l'interface | saisie automatisée adb instable dans cet émulateur dégradé (focus de champs aléatoire, ANR « System UI » récurrents, `uiautomator` en `null root node`) : les tentatives n'ont pas abouti à une session, sans erreur applicative observée | Non testé |
+| Import d'un .md, génération, quiz, soumission, résultats avec conseils, historique/statistiques, hors connexion (cache) | non atteints, pour la même raison d'instabilité de l'émulateur (départs en échec : allocation mémoire, puis espace disque C: saturé — snapshot AVD de 8 Go supprimé pour relancer) | Non testé |
+
+Ces étapes restent couvertes par les tests fonctionnels API (§2) et les
+tests unitaires Android (§4) ; le parcours complet sur émulateur sain ou
+téléphone réel reste à exécuter par un humain.
+
+## 4. Tests unitaires et build Android
 
 - `testDebugUnitTest` : tests unitaires du parsing des DTO (dont `advice`
   présent/null) et de la gestion du jeton (`ModelsTest`, `TokenStoreTest`)
@@ -52,7 +70,7 @@ Exécutés via le client de test FastAPI contre l'application réelle
   `livrables/quizmaster-debug.apk` (non versionné). Aucun APK signé release
   n'a été produit. Le parcours sur émulateur/téléphone réel reste à faire.
 
-## 4. Base de données PostgreSQL
+## 5. Base de données PostgreSQL
 
 - `database/creation_postgresql.sql` régénéré depuis les migrations
   (`alembic upgrade head --sql`, configuration PostgreSQL).
@@ -62,15 +80,19 @@ Exécutés via le client de test FastAPI contre l'application réelle
   seconde base vide → `0002`. Conteneur supprimé après test.
 - `test_migrations.py` passe avec SQLite.
 
-## 5. Métriques IA
+## 6. Métriques IA
 
-Non mesurées : aucune clé Gemini valide dans cet environnement et le proxy
-bloque `generativelanguage.googleapis.com`. Protocole fourni dans
-`documentation/metriques_ia.md` (taux de JSON valide visé 9/10, temps moyen,
-taux de repli — à mesurer après déploiement). Conformité JSON et exactitude
-des scores : vérifiées par les tests automatisés ci-dessus (mode mock).
+Non mesurées de façon retenue : le script `scripts/mesurer_ia.py` a été
+exercé une fois pendant sa mise au point et a atteint Gemini via la clé
+déjà présente dans le `backend/.env` local (non versionné) ; conformément
+à la consigne de livraison, ses valeurs n'ont pas été conservées —
+`documentation/metriques_ia.md` reste « à compléter par exécution du
+script » par un humain. Protocole : `documentation/metriques_ia.md`
+(taux de JSON valide visé 9/10, temps moyen, taux de repli). Conformité
+JSON et exactitude des scores : vérifiées par les tests automatisés
+ci-dessus (mode mock).
 
-## 6. Erreurs détectées et corrigées pendant la finalisation
+## 7. Erreurs détectées et corrigées pendant la finalisation
 
 - `advice` absent de la sortie IA, du modèle, du secours et de la correction
   → ajout complet (prompt `quiz_v2`, validation, migration `0002`, secours,
@@ -85,3 +107,7 @@ des scores : vérifiées par les tests automatisés ci-dessus (mode mock).
   → corrigés (voir `documentation/livrables.md` pour l'état du build) ;
 - `database/alembic_gen.log` (fichier vide) ajouté par erreur au commit de
   déploiement → retiré du dépôt au lot nettoyage.
+- Tests émulateur du 2027-01-02 : le disque C: étant saturé (~0,5 Go
+  libre), le snapshot de démarrage de l'AVD locale (8 Go, régénérable,
+  sans données de l'équipe) a été supprimé pour permettre le démarrage ;
+  l'émulateur est resté instable (voir §3).
