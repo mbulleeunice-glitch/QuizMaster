@@ -1,17 +1,20 @@
 # Liste des livrables — QuizMaster (groupe 8)
 
+État au 2027-01-02, après push de la branche `feature/finalisation-groupe8`.
+
 | Livrable | Statut | Emplacement | Reste à faire |
 |---|---|---|---|
-| APK Android | Terminé : build debug réussi (2027-01-01, `testDebugUnitTest` + `assembleDebug`), APK copié en local dans `livrables/quizmaster-debug.apk` (non versionné, règle du dépôt) | `livrables/quizmaster-debug.apk` ; sortie Gradle `android-app/app/build/outputs/apk/debug/` | APK signé release seulement hors dépôt ; test sur téléphone réel |
-| Code source Android | Terminé (module final `android-app/`) | `android-app/` | Test sur téléphone réel |
-| Code source backend | Terminé (98 tests verts, voir rapport) | `backend/` | Déploiement effectif |
-| Scripts PostgreSQL (EVINA) | Terminé et **testé sur PostgreSQL 16 réel** (Docker) | `database/creation_postgresql.sql`, copie `livrables/script_creation_bd.sql` | Rejeu sur la base Neon créée par un humain |
-| Documentation technique | Terminée | `documentation/architecture.md`, `documentation/base_de_donnees.md` | — |
-| Documentation du prompt et du format JSON | Terminée | `documentation/prompt_ia.md`, `documentation/metriques_ia.md` | Mesurer les métriques après déploiement |
-| Guide d'utilisation | Terminé | `documentation/guide_utilisation.md` | — |
-| Rapport de tests | Terminé (résultats réellement exécutés) | `documentation/rapport_tests.md` | Compléter métriques IA et parcours téléphone réel |
-| Dépôt GitHub à jour | **En attente de validation humaine** | branche locale `feature/finalisation-groupe8` | Push après confirmation explicite (aucun push effectué) |
-| Déploiement Render/Neon | Préparé, non exécuté | `backend/render.yaml`, `documentation/deploiement.md` | Création des comptes Neon et Render, saisie des secrets |
+| APK Android | Fait (debug) : build vérifié, APK copié en local (non versionné) | `livrables/quizmaster-debug.apk`, sortie `android-app/app/build/outputs/apk/debug/` | APK signé release seulement hors dépôt ; test téléphone réel |
+| Code source Android | Fait : module final `android-app/`, parcours complet | `android-app/` | Test téléphone réel |
+| Code source backend | Fait : 98 tests verts | `backend/` | Déploiement effectif |
+| Scripts PostgreSQL (EVINA) | Fait et testé sur PostgreSQL 16 réel (Docker) | `database/creation_postgresql.sql`, copie `livrables/script_creation_bd.sql` | Rejeu sur la base Neon créée par un humain |
+| Documentation technique | Fait | `documentation/architecture.md`, `documentation/base_de_donnees.md`, `documentation/deploiement.md` | — |
+| Documentation du prompt et du format JSON | Fait (résultats de mesure à compléter par le script) | `documentation/prompt_ia.md`, `documentation/metriques_ia.md` | Exécuter `backend/scripts/mesurer_ia.py` avec la clé de l'équipe |
+| Guide d'utilisation | Fait | `documentation/guide_utilisation.md` | — |
+| Rapport de tests | Fait, mis à jour après les tests émulateur du 2027-01-02 | `documentation/rapport_tests.md` | Compléter métriques IA et téléphone réel |
+| Dépôt GitHub | **Fait** : branche poussée et vérifiée sur `origin` (aucune PR créée) | `feature/finalisation-groupe8` sur le distant | Créer la PR depuis `documentation/PR_description.md` après relecture |
+| Description de PR | Préparée, non créée | `documentation/PR_description.md` | Création par un humain après validation |
+| Déploiement Render/Neon | Partiel : préparé (`render.yaml`, scripts), non exécuté | `backend/render.yaml`, `backend/scripts/verifier_deploiement.py`, `documentation/deploiement.md` | Comptes Neon + Render et variables, par un humain |
 
 Décisions prises à défaut de réponse de l'équipe (à valider) :
 module Android final `android-app/` ; `advice` ajouté au JSON et à la
