@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thème de base QuizMaster (Material 3, compatible API 24+) -->
+    <style name="Base.Theme.QuizMaster" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Couleurs de marque -->
+        <item name="colorPrimary">@color/quiz_primary</item>
+        <item name="colorPrimaryVariant">@color/quiz_primary_dark</item>
+        <item name="colorSecondary">@color/quiz_secondary</item>
+        <item name="colorSecondaryVariant">@color/quiz_accent</item>
+        <item name="colorError">@color/quiz_error</item>
+
+        <!-- Surfaces et arrière-plan -->
+        <item name="android:colorBackground">@color/quiz_background</item>
+        <item name="colorSurface">@color/quiz_surface</item>
+        <item name="colorSurfaceVariant">@color/quiz_surface_variant</item>
+
+        <!-- Texte sur couleurs -->
+        <item name="colorOnPrimary">@color/quiz_text_on_primary</item>
+        <item name="colorOnSecondary">@color/quiz_text_on_secondary</item>
+        <item name="colorOnBackground">@color/quiz_text_primary</item>
+        <item name="colorOnSurface">@color/quiz_text_primary</item>
+        <item name="colorOnError">@color/white</item>
+
+        <!-- Fenêtre et barres système -->
+        <item name="android:windowBackground">@color/quiz_background</item>
+        <item name="android:statusBarColor">@color/quiz_primary_dark</item>
+        <item name="android:navigationBarColor">@color/quiz_surface</item>
+    </style>
+
+    <style name="Theme.QuizMaster" parent="Base.Theme.QuizMaster" />
+
+    <!-- Styles réutilisables QuizMaster -->
+    <style name="Widget.QuizMaster.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/quiz_card_surface</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">2dp</item>
+        <item name="strokeColor">@color/quiz_divider</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="Widget.QuizMaster.PrimaryButton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@color/quiz_primary</item>
+        <item name="android:textColor">@color/quiz_text_on_primary</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="Widget.QuizMaster.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/quiz_primary</item>
+        <item name="strokeColor">@color/quiz_primary</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="Widget.QuizMaster.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="boxStrokeColor">@color/quiz_primary</item>
+        <item name="boxBackgroundColor">@color/quiz_card_surface</item>
+    </style>
+</resources>
