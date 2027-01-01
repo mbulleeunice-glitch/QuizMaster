@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QuizMaster</string>
+
+    <!-- Écran de démarrage (ESS-01) -->
+    <string name="splash_title">QuizMaster</string>
+    <string name="splash_subtitle">Transforme tes cours en quiz intelligents</string>
+    <string name="splash_checking_session">Vérification de la session…</string>
+
+    <!-- Écran d\'accueil existant (conservé pour compatibilité) -->
+    <string name="welcome_title">QuizMaster</string>
+    <string name="welcome_subtitle">Générateur intelligent de quiz à partir de vos supports de cours</string>
+    <string name="welcome_button_login">Se connecter</string>
+    <string name="welcome_button_signup">Créer un compte</string>
+
+    <!-- Écran d\'inscription (ESS-03) -->
+    <string name="register_title">Créer un compte</string>
+    <string name="register_subtitle">Rejoins QuizMaster pour transformer tes cours en quiz</string>
+    <string name="register_hint_full_name">Nom complet</string>
+    <string name="register_hint_email">Adresse e-mail</string>
+    <string name="register_hint_password">Mot de passe (8 caractères min.)</string>
+    <string name="register_password_helper">Minimum 8 caractères</string>
+    <string name="register_button">S\'inscrire</string>
+    <string name="register_go_to_login">Déjà un compte ? Se connecter</string>
+
+    <!-- Écran de connexion (ESS-03) -->
+    <string name="login_title">Connexion</string>
+    <string name="login_subtitle">Connecte-toi pour retrouver tes cours et tes quiz</string>
+    <string name="login_hint_email">Adresse e-mail</string>
+    <string name="login_hint_password">Mot de passe</string>
+    <string name="login_button">Se connecter</string>
+    <string name="login_go_to_register">Pas encore de compte ? S\'inscrire</string>
+    <string name="login_forgot_password">Mot de passe oublié ?</string>
+    <string name="login_divider">ou continuer avec</string>
+    <string name="login_social_google">Continuer avec Google</string>
+    <string name="login_no_account">Vous n\'avez pas de compte ?</string>
+    <string name="login_signup_link">Créer un compte</string>
+
+    <!-- Anciennes chaînes d\'inscription conservées pour compatibilité -->
+    <string name="signup_title">Créer un compte</string>
+    <string name="signup_subtitle">Rejoignez QuizMaster et commencez à apprendre</string>
+    <string name="signup_hint_fullname">Nom complet</string>
+    <string name="signup_hint_email">E-mail</string>
+    <string name="signup_hint_password">Mot de passe</string>
+    <string name="signup_hint_confirm_password">Confirmer le mot de passe</string>
+    <string name="signup_button">Créer mon compte</string>
+    <string name="signup_terms">En créant un compte, vous acceptez nos Conditions d\'utilisation et notre Politique de confidentialité.</string>
+    <string name="signup_have_account">Vous avez déjà un compte ?</string>
+    <string name="signup_login_link">Se connecter</string>
+
+    <!-- Écran Accueil / Home (ESS-04) -->
+    <string name="home_welcome_default">Bonjour, Étudiant</string>
+    <string name="home_welcome_format">Bonjour, %1$s</string>
+    <string name="home_subtitle">Prêt à réviser tes cours aujourd\'hui ?</string>
+    <string name="home_profile">Profil</string>
+    <string name="home_summary_title">Résumé rapide</string>
+    <string name="home_summary_quizzes_label">Quiz passés</string>
+    <string name="home_summary_average_label">Score moyen</string>
+    <string name="home_summary_default_count">0</string>
+    <string name="home_summary_default_average">-- %</string>
+    <string name="home_actions_title">Actions rapides</string>
+    <string name="home_btn_import_course">Importer un cours</string>
+    <string name="home_btn_import_course_desc">PDF, DOCX ou Markdown</string>
+    <string name="home_btn_view_courses">Mes cours</string>
+    <string name="home_btn_view_courses_desc">Générer un quiz</string>
+    <string name="home_btn_view_history">Historique</string>
+    <string name="home_btn_view_history_desc">Revoir tes résultats</string>
+    <string name="home_btn_view_statistics">Statistiques</string>
+    <string name="home_btn_view_statistics_desc">Suivre ta progression</string>
+
+    <!-- Tableau de bord existant (conservé pour compatibilité) -->
+    <string name="dashboard_title">Tableau de bord</string>
+    <string name="dashboard_greeting">Bonjour, %1$s</string>
+    <string name="dashboard_subtitle">Choisissez une catégorie pour démarrer un quiz</string>
+    <string name="dashboard_button_start">Démarrer le quiz</string>
+    <string name="dashboard_profile">Mon profil</string>
+    <string name="dashboard_logout">Déconnexion</string>
+    <string name="category_general">Culture générale</string>
+    <string name="category_science">Science &amp; Technologie</string>
+    <string name="category_history">Histoire</string>
+    <string name="category_geography">Géographie</string>
+    <string name="category_sport">Sport</string>
+    <string name="category_arts">Arts &amp; Littérature</string>
+
+    <!-- Écran Importation de cours (ESS-04) -->
+    <string name="import_title">Importer un cours</string>
+    <string name="import_subtitle">Ajoute un support de cours pour générer des quiz automatiquement.</string>
+    <string name="import_formats_info">Formats acceptés : PDF, DOCX, Markdown (.md) • Max 5 Mo</string>
+    <string name="import_hint_course_title">Titre du cours</string>
+    <string name="import_file_section_label">Document du cours</string>
+    <string name="import_btn_select_file">Choisir un fichier</string>
+    <string name="import_no_file_selected">Aucun fichier sélectionné</string>
+    <string name="import_btn_upload">Importer le cours</string>
+
+    <!-- Écran Liste des cours (ESS-04) -->
+    <string name="courses_title">Mes cours</string>
+    <string name="courses_subtitle">Choisis un cours pour lancer la génération d\'un quiz</string>
+    <string name="courses_empty_state">Aucun cours importé pour le moment.\nImporte ton premier cours depuis l\'accueil.</string>
+    <string name="course_btn_generate_quiz">Générer un quiz</string>
+    <string name="course_sample_title">Introduction aux bases de données</string>
+    <string name="course_sample_type">PDF</string>
+    <string name="course_sample_date">Importé le 15/03/2026</string>
+
+    <!-- Écran Génération du quiz -->
+    <string name="quiz_loading_title">Génération du quiz en cours…</string>
+    <string name="quiz_loading_subtitle">Cela peut prendre jusqu\'à 30 secondes. Nous analysons ton cours pour créer 5 questions pertinentes.</string>
+    <string name="quiz_loading_btn_retry">Réessayer</string>
+    <string name="quiz_loading_btn_cancel">Annuler / Retour</string>
+
+    <!-- Écran Interface de questions (ESS-05) -->
+    <string name="quiz_title">Quiz en cours</string>
+    <string name="quiz_fallback_notice">Quiz de secours (service IA indisponible)</string>
+    <string name="quiz_question_counter_format">Question %1$d / %2$d</string>
+    <string name="quiz_question_counter_sample">Question 1 / 5</string>
+    <string name="quiz_question_sample">Quelle est la fonction principale d\'une clé primaire dans une base de données relationnelle ?</string>
+    <string name="quiz_option_sample_a">A. Identifier de manière unique chaque enregistrement</string>
+    <string name="quiz_option_sample_b">B. Trier automatiquement les colonnes par ordre alphabétique</string>
+    <string name="quiz_option_sample_c">C. Compresser les données stockées sur le disque</string>
+    <string name="quiz_option_sample_d">D. Supprimer les tables inutilisées</string>
+    <string name="quiz_btn_next">Suivant</string>
+    <string name="quiz_btn_submit">Soumettre</string>
+    <string name="quiz_error_no_selection">Veuillez sélectionner une réponse avant de continuer.</string>
+
+    <!-- Écran Résultats et correction (ESS-05) -->
+    <string name="results_title">Résultats du quiz</string>
+    <string name="results_score_sample">4 / 5</string>
+    <string name="results_percentage_sample">80 %</string>
+    <string name="results_feedback_sample">Très bon travail ! Continue sur cette lancée.</string>
+    <string name="results_corrections_header">Correction détaillée</string>
+    <string name="results_btn_go_home">Retour à l\'accueil</string>
+    <string name="results_btn_view_history">Voir l\'historique</string>
+    <string name="correction_status_correct">Correct</string>
+    <string name="correction_status_incorrect">Incorrect</string>
+    <string name="correction_label_correct_answer">Bonne réponse :</string>
+    <string name="correction_label_explanation">Explication :</string>
+    <string name="correction_sample_answer">Identifier de manière unique chaque enregistrement</string>
+    <string name="correction_sample_explanation">La clé primaire garantit l\'unicité de chaque ligne dans une table relationnelle et ne peut pas contenir de valeur nulle.</string>
+
+    <!-- Écran Historique -->
+    <string name="history_title">Historique</string>
+    <string name="history_subtitle">Consulte tous les quiz que tu as complétés</string>
+    <string name="history_empty_state">Aucun quiz terminé pour le moment.\nLance ton premier quiz pour voir ton historique ici.</string>
+    <string name="history_sample_title">Algorithmes et structures de données</string>
+    <string name="history_sample_date">Soumis le 18/03/2026 à 14:30</string>
+    <string name="history_sample_percentage">80 %</string>
+
+    <!-- Écran Statistiques -->
+    <string name="statistics_title">Statistiques</string>
+    <string name="statistics_subtitle">Aperçu global de tes performances sur QuizMaster</string>
+    <string name="statistics_total_attempts_label">Total de tentatives</string>
+    <string name="statistics_average_percentage_label">Score moyen</string>
+    <string name="statistics_best_percentage_label">Meilleur score</string>
+    <string name="statistics_default_attempts">0</string>
+    <string name="statistics_default_percentage">0 %</string>
+    <string name="statistics_btn_back_home">Retour à l\'accueil</string>
+
+    <!-- Écran Profil -->
+    <string name="profile_title">Mon profil</string>
+    <string name="profile_subtitle">Informations de ton compte QuizMaster</string>
+    <string name="profile_label_name">Nom complet</string>
+    <string name="profile_label_email">Adresse e-mail</string>
+    <string name="profile_sample_name">Étudiant QuizMaster</string>
+    <string name="profile_sample_email">etudiant@universite.edu</string>
+    <string name="profile_btn_logout">Se déconnecter</string>
+
+    <!-- Messages d\'erreur communs & API -->
+    <string name="error_required">Ce champ est requis.</string>
+    <string name="error_empty_fields">Veuillez remplir tous les champs obligatoires.</string>
+    <string name="error_invalid_email">Adresse e-mail invalide.</string>
+    <string name="error_password_too_short">Le mot de passe doit contenir au moins 8 caractères.</string>
+    <string name="error_passwords_do_not_match">Les mots de passe ne correspondent pas.</string>
+    <string name="error_invalid_credentials">Identifiants invalides. Vérifiez votre e-mail et votre mot de passe.</string>
+    <string name="error_file_too_large">Le fichier dépasse la taille maximale autorisée de 5 Mo (Erreur 413).</string>
+    <string name="error_unsupported_format">Format de fichier non supporté. Utilisez PDF, DOCX ou Markdown (.md) (Erreur 415).</string>
+    <string name="error_unreadable_file">Aucun texte n\'a pu être extrait de ce fichier (Erreur 422).</string>
+    <string name="error_network">Impossible de contacter le serveur. Vérifiez votre connexion Internet.</string>
+    <string name="error_generic">Une erreur est survenue. Veuillez réessayer.</string>
+
+    <!-- Actions génériques & descriptions d\'accessibilité -->
+    <string name="action_continue">Continuer</string>
+    <string name="action_skip">Passer</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="cd_app_logo">Logo QuizMaster</string>
+    <string name="cd_profile_icon">Icône de profil</string>
+    <string name="cd_upload_icon">Icône d\'importation de fichier</string>
+    <string name="cd_stats_icon">Icône de statistiques</string>
+</resources>
