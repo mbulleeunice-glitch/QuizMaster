@@ -37,6 +37,7 @@ Les détails techniques (traceback, SQL) restent dans les journaux serveur.
 | `NOT_FOUND` | 404 | Ressource inexistante ou n'appartenant pas à l'utilisateur |
 | `FILE_TOO_LARGE` | 413 | Fichier > 5 Mo |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | Format différent de pdf/docx/md |
+| `BAD_REQUEST` | 400 | Soumission invalide (nombre de réponses, doublon, option inconnue) — route `submit` uniquement |
 | `ALREADY_SUBMITTED` | 409 | Quiz déjà soumis |
 | `INTERNAL_ERROR` | 500 | Erreur serveur inattendue |
 
@@ -210,13 +211,19 @@ Réponse :
       "question_id": "q-1",
       "correct_label": "B",
       "is_correct": true,
-      "explanation": "L'alcool est caractérisé par le groupe hydroxyle -OH."
+      "explanation": "L'alcool est caractérisé par le groupe hydroxyle -OH.",
+      "advice": null
     }
   ]
 }
 ```
 
-Erreurs : `400` si le nombre de réponses est différent de cinq,
+Chaque correction contient `advice` : le conseil de révision (une phrase,
+300 caractères maximum) **uniquement pour les questions fausses**, et `null`
+pour les questions réussies.
+
+Erreurs : `400 BAD_REQUEST` si le nombre de réponses est différent de cinq
+(ou réponse en double, question ou option inconnue),
 `409 ALREADY_SUBMITTED` si le quiz a déjà été soumis.
 
 ## 6. Statistiques

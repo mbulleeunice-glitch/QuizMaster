@@ -9,6 +9,7 @@ et §7).
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Racine du dossier backend/ : sert à résoudre .env et la base SQLite locale
@@ -59,7 +60,18 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_api_key: str | None = None
     groq_api_key: str | None = None
+    # Modèle vérifié dans la documentation Groq (remplace llama-3.1-8b-instant,
+    # déprécié) : voir documentation/prompt_ia.md.
+    groq_model: str = "openai/gpt-oss-20b"
     ai_timeout_seconds: float = 30.0
+
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _normaliser_url_postgres(cls, value: str) -> str:
+        """Neon fournit ``postgresql://`` : SQLAlchemy exige le pilote psycopg."""
+        if value.startswith("postgresql://"):
+            return "postgresql+psycopg://" + value[len("postgresql://"):]
+        return value
 
     @property
     def cors_origins_list(self) -> list[str]:

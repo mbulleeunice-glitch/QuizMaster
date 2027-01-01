@@ -4,6 +4,7 @@ from typing import Any
 LABELS = ("A", "B", "C", "D")
 NB_QUESTIONS = 5
 MAX_EXPLANATION_CHARS = 500
+MAX_ADVICE_CHARS = 300
 
 
 class InvalidQuizError(Exception):
@@ -51,12 +52,16 @@ def _validate_question(q: Any, index: int) -> dict:
         raise InvalidQuizError(f"Question {index} : correct_label invalide")
 
     explanation = _text(q.get("explanation"), f"question {index}.explanation", MAX_EXPLANATION_CHARS)
+    # advice absent ou vide : InvalidQuizError, donc repli sur le quiz de secours
+    # (voir quiz_service.generate_questions).
+    advice = _text(q.get("advice"), f"question {index}.advice", MAX_ADVICE_CHARS)
 
     return {
         "statement": statement,
         "options": [{"label": l, "content": contents[l]} for l in LABELS],
         "correct_label": correct,
         "explanation": explanation,
+        "advice": advice,
     }
 
 

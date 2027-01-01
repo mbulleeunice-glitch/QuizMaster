@@ -60,6 +60,9 @@ class Question(Base):
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     statement: Mapped[str] = mapped_column(Text, nullable=False)
     explanation: Mapped[str] = mapped_column(Text, nullable=False)
+    # Conseil de révision (migration 0002) ; valeur par défaut pour les
+    # anciennes lignes créées avant l'ajout du champ.
+    advice: Mapped[str] = mapped_column(Text, nullable=False, default="")
 
     options: Mapped[list["Option"]] = relationship(
         order_by="Option.label", cascade="all, delete-orphan", passive_deletes=True

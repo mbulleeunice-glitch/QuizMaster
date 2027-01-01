@@ -48,11 +48,13 @@ def test_submit_scores_and_returns_corrections(client, auth_headers, registered_
     assert body["percentage"] == 80.0
     assert len(body["corrections"]) == 5
     for index, correction in enumerate(body["corrections"]):
-        assert set(correction) == {"question_id", "correct_label", "is_correct", "explanation"}
+        assert set(correction) == {"question_id", "correct_label", "is_correct", "explanation", "advice"}
         assert correction["question_id"] == payload[index]["question_id"]
         assert correction["correct_label"] == CORRECT_LABEL
         assert correction["is_correct"] == (index < 4)
         assert correction["explanation"]
+        # advice uniquement pour la question fausse (la dernière, index 4)
+        assert correction["advice"] == ("Conseil de révision pour cette question." if index == 4 else None)
 
     with SessionLocal() as db:
         attempt = db.query(Attempt).one()

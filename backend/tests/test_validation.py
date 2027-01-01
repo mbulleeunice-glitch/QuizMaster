@@ -16,6 +16,7 @@ def _question(**overrides):
         ],
         "correct_label": "B",
         "explanation": "L'alcool possède un groupe hydroxyle -OH.",
+        "advice": "Relisez la famille des alcools et notez le groupe -OH.",
     }
     q.update(overrides)
     return q
@@ -42,6 +43,9 @@ def test_code_fence_is_tolerated():
     _payload([_question(correct_label="E")] + [_question() for _ in range(4)]),
     _payload([_question(explanation="")] + [_question() for _ in range(4)]),
     _payload([_question(explanation="x" * 501)] + [_question() for _ in range(4)]),
+    _payload([_question(advice="")] + [_question() for _ in range(4)]),
+    _payload([_question(advice="x" * 301)] + [_question() for _ in range(4)]),
+    _payload([{k: v for k, v in _question().items() if k != "advice"}] + [_question() for _ in range(4)]),
 ])
 def test_invalid_quiz_is_rejected(raw):
     with pytest.raises(InvalidQuizError):

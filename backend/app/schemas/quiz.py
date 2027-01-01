@@ -43,6 +43,8 @@ class CorrectionOut(BaseModel):
     correct_label: str
     is_correct: bool
     explanation: str
+    # Conseil présent uniquement pour les questions fausses, null sinon.
+    advice: str | None = None
 
 
 class QuizSubmitOut(BaseModel):

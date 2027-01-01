@@ -22,6 +22,7 @@ def valid_payload() -> str:
             ],
             "correct_label": "A",
             "explanation": "Explication de test.",
+            "advice": "Conseil de révision de test.",
         }
         for index in range(1, 6)
     ]
@@ -94,6 +95,30 @@ def test_timeout_then_valid_json_is_ai(monkeypatch):
 
     assert source == "ai"
     assert len(calls) == 2
+
+
+def test_missing_advice_falls_back(monkeypatch):
+    """Sans advice, la validation échoue et le quiz de secours prend le relais."""
+    payload = json.loads(valid_payload())
+    for question in payload["questions"]:
+        del question["advice"]
+    calls = install_fake_ai(monkeypatch, json.dumps(payload))
+
+    source, questions = generate_questions(COURSE_TEXT)
+
+    assert source == "fallback"
+    assert len(calls) == 2
+    assert all(q.get("advice") for q in questions)
+
+
+def test_fallback_questions_all_have_advice():
+    payload = json.loads(valid_payload())
+    # Le jeu de secours doit fournir un advice à ses 10 questions.
+    from app.services.fallback import pick_fallback_questions
+    questions = pick_fallback_questions()
+    assert questions
+    assert all(q.get("advice") and len(q["advice"]) <= 300 for q in questions)
+    assert payload["questions"][0]["advice"]
 
 
 def test_short_text_is_rejected_without_calling_the_ai(monkeypatch):

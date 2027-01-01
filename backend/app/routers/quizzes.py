@@ -78,6 +78,7 @@ def submit_quiz(quiz_id: str, body: QuizSubmitIn, db: Session = Depends(get_db),
             "correct_label": correct_opt.label,
             "is_correct": is_correct,
             "explanation": q.explanation,
+            "advice": None if is_correct else (q.advice or None),
         })
         answer_rows.append((q.id, chosen_opt.id, is_correct))
 
@@ -137,6 +138,7 @@ def generate_quiz(body: GenerateIn, db: Session = Depends(get_db), user=Depends(
             position=position,
             statement=q["statement"],
             explanation=q["explanation"],
+            advice=q.get("advice", ""),
         )
         db.add(question)
         db.flush()

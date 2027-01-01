@@ -38,6 +38,7 @@ def make_quiz(db, course: Course) -> Quiz:
                 position=position,
                 statement=f"Question {position} ?",
                 explanation="Explication.",
+                advice="Conseil de révision pour cette question.",
                 options=[
                     Option(label=label, content=f"Choix {label}", is_correct=label == "B")
                     for label in "ABCD"
