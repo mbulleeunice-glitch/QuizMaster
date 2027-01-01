@@ -1,29 +1,30 @@
 # Métriques IA — QuizMaster
 
-## État : non mesurées dans cet environnement
+## Résultats
 
-Les métriques Gemini ci-dessous **restent à mesurer** : l'environnement de
-finalisation ne dispose d'aucune clé Gemini valide et le proxy bloque
-`generativelanguage.googleapis.com` (contournement interdit par les règles
-du projet). Aucun chiffre n'est donc présenté comme mesuré.
+À compléter par exécution du script `backend/scripts/mesurer_ia.py`
+(10 générations Gemini réelles sur les textes de
+`backend/scripts/textes_mesure/`, avec une clé dans `backend/.env`).
+Le script remplit le tableau et la synthèse ci-dessous ; ne pas écrire de
+clé dans ce fichier.
 
-Résultats réellement vérifiés en mode `mock` (aucun appel réseau) :
-validation stricte du JSON (5 questions, 4 propositions, `advice` non vide
-≤ 300 caractères), repli sur le quiz de secours en cas de JSON invalide,
-d'`advice` absent, d'erreur IA ou de quota — couverts par
-`backend/tests/test_validation.py`, `test_quiz_service.py` et `test_ai_client.py`.
+| Texte | Temps | Source | JSON valide |
+|---|---|---|---|
+| _(à compléter)_ | | | |
 
-## Protocole de mesure (à exécuter avec une vraie clé Gemini)
+## Synthèse
 
-1. Préparer 10 textes de cours différents (PDF/DOCX/MD, ≥ 300 caractères).
-2. Pour chacun, appeler `POST /quizzes/generate` sur le service déployé et
-   noter : durée, `source` (`ai`/`fallback`), validité du JSON au sens de
-   `validation.py` (dont la présence d'`advice`).
-3. Calculer : taux de JSON valide (objectif visé : 9/10), temps moyen de
-   génération, taux de repli sur le secours, exactitude des scores
-   (soumettre des réponses connues et comparer).
-4. Consigner les résultats dans `documentation/rapport_tests.md`
-   (section métriques) avant la soutenance.
+- Taux de JSON valide : à compléter par exécution du script
+- Taux de repli sur le secours : à compléter par exécution du script
+- Temps moyen de génération : à compléter par exécution du script
+- Temps maximal de génération : à compléter par exécution du script
 
-Même protocole applicable au fournisseur Groq (`AI_PROVIDER=groq`) si une
-clé Groq est disponible.
+## Protocole
+
+1. Renseigner `GEMINI_API_KEY` dans `backend/.env` (jamais versionné).
+2. Depuis `backend/` : `python scripts/mesurer_ia.py`.
+3. Le script s'arrête proprement si la clé est absente ; il mesure le temps,
+   la source (`ai`/`fallback`) et la validité du JSON (5 questions, 4
+   propositions, explication, `advice` non vide ≤ 300 caractères — objectif
+   visé : 9 JSON valides sur 10).
+4. Reporter les résultats dans `documentation/rapport_tests.md`.
