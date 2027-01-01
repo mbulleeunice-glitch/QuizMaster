@@ -1,0 +1,76 @@
+# Rapport de tests — QuizMaster
+
+Rédigé après exécution réelle (2027-01-01). Ne sont présentés comme réussis
+que les tests effectivement exécutés dans cet environnement.
+
+## 1. Tests automatisés backend (pytest)
+
+- Commande : `python -m pytest -q` (dans `backend/`, `AI_PROVIDER=mock`)
+- Résultat : **98 tests passés, 0 échec** (1 avertissement de dépréciation
+  sans rapport avec le projet, dans starlette/anyio).
+- Couverture : authentification, import (PDF/DOCX/MD, rejets 413/415/422),
+  extraction de texte, validation du JSON de l'IA (dont `advice`),
+  client IA (mock, sélection gemini/groq/mock, Groq via
+  `httpx.MockTransport` : succès, 429, timeout, clé absente),
+  génération avec repli sur le secours, lecture de quiz sans bonne réponse,
+  soumission et calcul des scores, statistiques, modèles et contraintes,
+  migrations SQLite, configuration (URL Neon, `SECRET_KEY` de développement
+  signalée au démarrage).
+
+## 2. Tests fonctionnels (parcours API complet, mode mock)
+
+Exécutés via le client de test FastAPI contre l'application réelle
+(inscription → … → statistiques) le 2027-01-01 :
+
+| Scénario | Attendu | Obtenu | Statut |
+|---|---|---|---|
+| Création de compte | 201 | 201 | Réussi |
+| Connexion | 200 + JWT | 200 | Réussi |
+| Import Markdown valide | 201, texte extrait, `char_count` > 0 | 201, 639 caractères | Réussi |
+| Import format non pris en charge | 415 `UNSUPPORTED_MEDIA_TYPE` | 415 | Réussi |
+| Fichier trop volumineux (> 5 Mo) | 413 `FILE_TOO_LARGE` | 413 | Réussi |
+| Import PDF et DOCX valides | 201, texte extrait | couverts par `test_courses.py` / `test_extraction.py` (verts) | Réussi |
+| Génération de 5 questions à 4 propositions | 201, 5 questions | 201, 5 questions, `source=ai` (mock) | Réussi |
+| Aucune bonne réponse avant soumission | pas de `correct_label` exposé | vérifié | Réussi |
+| Calcul exact du score | 4 bonnes réponses sur 5 → 80 % | score 4/5, 80.0 % | Réussi |
+| Correction et `advice` | `advice` seulement si faux, `null` sinon | vérifié | Réussi |
+| Enregistrement et consultation (historique/statistiques) | 1 tentative, 80 % | vérifié | Réussi |
+| Double soumission | 409 `ALREADY_SUBMITTED` | 409 | Réussi |
+| Repli si JSON invalide ou `advice` absent | quiz de secours, jamais de blocage | `test_quiz_service.py` vert | Réussi |
+| Indisponibilité de l'IA (429, timeout) | repli immédiat ou après 1 essai | `test_quiz_service.py` / `test_ai_client.py` verts | Réussi |
+| Perte de connexion pendant le parcours Android | message clair, réessai, cache local | implémenté (`StatisticsActivity`, `LocalCache`), non exercé sur émulateur dans cet environnement | Non testé |
+| Parcours Android complet sur le backend déployé | inscription → … → statistiques | backend non déployé (comptes Render/Neon hors de portée de l'agent) | Non testé |
+
+## 3. Base de données PostgreSQL
+
+- `database/creation_postgresql.sql` régénéré depuis les migrations
+  (`alembic upgrade head --sql`, configuration PostgreSQL).
+- **Testé sur PostgreSQL réel** : conteneur Docker `postgres:16-alpine`
+  éphémère — rejeu du script sans erreur (8 tables, `questions.advice`,
+  `alembic_version = 0002`) et `alembic upgrade head` en ligne sur une
+  seconde base vide → `0002`. Conteneur supprimé après test.
+- `test_migrations.py` passe avec SQLite.
+
+## 4. Métriques IA
+
+Non mesurées : aucune clé Gemini valide dans cet environnement et le proxy
+bloque `generativelanguage.googleapis.com`. Protocole fourni dans
+`documentation/metriques_ia.md` (taux de JSON valide visé 9/10, temps moyen,
+taux de repli — à mesurer après déploiement). Conformité JSON et exactitude
+des scores : vérifiées par les tests automatisés ci-dessus (mode mock).
+
+## 5. Erreurs détectées et corrigées pendant la finalisation
+
+- `advice` absent de la sortie IA, du modèle, du secours et de la correction
+  → ajout complet (prompt `quiz_v2`, validation, migration `0002`, secours,
+  contrat) ;
+- fournisseur Groq déclaré mais non implémenté → implémenté via httpx,
+  modèle vérifié dans la documentation Groq (`openai/gpt-oss-20b`) ;
+- URL Neon `postgresql://` incompatible avec SQLAlchemy → conversion
+  automatique `postgresql+psycopg://` testée ;
+- Android : aucune URL de production, délais réseau de 60 s insuffisants
+  pour le réveil Render, HTTP en clair trop large, écrans quiz/résultats/
+  statistiques absents du module final, aucun cache hors ligne
+  → corrigés (voir `documentation/livrables.md` pour l'état du build) ;
+- `database/alembic_gen.log` (fichier vide) ajouté par erreur au commit de
+  déploiement → retiré du dépôt au lot nettoyage.
