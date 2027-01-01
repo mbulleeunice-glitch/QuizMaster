@@ -52,6 +52,7 @@ erDiagram
         int position
         text statement
         text explanation
+        text advice
     }
     options {
         uuid id PK
@@ -103,3 +104,28 @@ enregistre le quiz ou la soumission.
 - `extracted_text` est limité à `MAX_TEXT_CHARS`, la taille envoyée à l'IA.
   `char_count` garde la longueur du document complet.
 - Le fichier importé n'est pas conservé, seulement son texte.
+- `questions.advice` (migration `0002`) : conseil de révision par question,
+  valeur par défaut vide pour les anciennes lignes.
+
+## Script de création PostgreSQL et rejeu
+
+`database/creation_postgresql.sql` est généré depuis les migrations :
+
+```bash
+cd backend
+DATABASE_URL=postgresql://quizmaster:motdepasse@localhost:5432/quizmaster_dev \
+  alembic upgrade head --sql > ../database/creation_postgresql.sql
+```
+
+Rejeu sur une base vide (la commande de production reste
+`alembic upgrade head`, qui laisse la table `alembic_version` à jour) :
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/creation_postgresql.sql
+```
+
+Vérifié le 2027-01-01 sur un conteneur PostgreSQL 16 local (Docker) :
+rejeu du script sans erreur (8 tables, `questions.advice` présent,
+`alembic_version` à `0002`), et `alembic upgrade head` en ligne sur une
+seconde base vide aboutit également à `0002`. Sur SQLite,
+`tests/test_migrations.py` passe.
