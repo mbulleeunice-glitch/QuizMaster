@@ -6,7 +6,7 @@ que les tests effectivement exécutés dans cet environnement.
 ## 1. Tests automatisés backend (pytest)
 
 - Commande : `python -m pytest -q` (dans `backend/`, `AI_PROVIDER=mock`)
-- Résultat : **112 tests passés, 0 échec**, sur SQLite et sur PostgreSQL 16 avec
+- Résultat : **111 tests passés, 0 échec**, sur SQLite et sur PostgreSQL 16 avec
   `TEST_DATABASE_URL` (98 historiques + sondes
   `/health`-`/ready` + garde-fou `--autorise-reel` du script de mesure ;
   1 avertissement de dépréciation
@@ -162,7 +162,7 @@ Backend, chacun reproduit puis retesté sur PostgreSQL 16 :
 | Cours DOCX en tableaux refusé (« aucun texte exploitable ») | tableaux lus dans l'ordre du document |
 | Erreur 500 si l'IA ou le nom saisi contient un caractère nul ou invalide | caractères retirés avant enregistrement |
 | Explications de plus de 500 caractères rejetées alors que le prompt ne fixait aucune limite (repli inutile sur le secours) | limite annoncée à l'IA |
-| Clé JWT d'exemple du dépôt acceptée en production | démarrage refusé, clé de 32 octets minimum |
+| Clé JWT d'exemple du dépôt acceptée en production | démarrage refusé, avertissement sous 32 octets |
 | Connexion à la base occupée pendant tout l'appel à l'IA | connexion rendue avant l'appel ; 60 générations simultanées réussies (mode mock) |
 | URL `postgres://` non convertie | conversion ajoutée |
 
@@ -175,6 +175,7 @@ Android, défauts trouvés à la lecture du code :
 | Seul le premier cours visible sur l'accueil | liste affichée en entier |
 | Bouton de validation bloqué après une coupure réseau | bouton réactivé, réponses conservées |
 | « Revoir mes réponses » ne permettait pas de revenir | retour à la question 1, touche Retour gérée |
+| Statut du serveur mis à jour hors du thread principal, permission réseau absente (corrigés par Olavic21) | affichage sur le thread principal, `ACCESS_NETWORK_STATE` ajoutée |
 | Réponses perdues à la rotation | état sauvegardé |
 | Ouverture des statistiques impossible sur Android 7 (`java.time`) | format de date compatible |
 | Statistiques du compte précédent visibles après déconnexion | cache effacé |

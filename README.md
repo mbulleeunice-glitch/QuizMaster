@@ -26,7 +26,7 @@ copy .env.example .env
 ```
 
 - Mode `mock` (`AI_PROVIDER=mock` dans `.env`) : aucun appel réseau, pour
-  développer et tester (`python -m pytest -q` : 112 tests).
+  développer et tester (`python -m pytest -q` : 111 tests).
 - Mode `gemini` : renseigner `GEMINI_API_KEY` dans `.env` (jamais commité).
   Détails : `backend/README.md`.
 
@@ -37,13 +37,15 @@ cd android-app
 gradlew assembleDebug
 ```
 
-Debug → émulateur `http://10.0.2.2:8000/api/v1/` ; release → service Render
-HTTPS (URL unique dans `android-app/app/build.gradle`, voir
-`documentation/deploiement.md`).
+L'application utilise une URL unique pour tous les types de build :
+`https://quizmaster-backend-5vsw.onrender.com/api/v1/` (service Render HTTPS,
+définie dans `android-app/app/build.gradle`, voir `documentation/deploiement.md`).
 
-### Tester sur un vrai téléphone
+### Tester avec un serveur local
 
-Téléphone et ordinateur sur le même Wi-Fi, backend lancé avec `--host 0.0.0.0` :
+L'APK vise par défaut le serveur Render. Pour viser un serveur local, en debug
+uniquement (le HTTP y est autorisé) : émulateur `http://10.0.2.2:8000/api/v1/`,
+ou téléphone sur le même Wi-Fi avec le backend lancé en `--host 0.0.0.0` :
 
 ```bat
 gradlew assembleDebug -PapiBaseUrl=http://ADRESSE_IP_DU_PC:8000/api/v1/
@@ -61,9 +63,8 @@ procédure complète dans `documentation/deploiement.md` (blueprint `render.yaml
 à la racine du dépôt) et état réel du déploiement dans
 `documentation/rapport-deploiement-production.md`.
 
-- URL de production prévue : `https://quizmaster-backend.onrender.com/api/v1/`
-  (à confirmer après création du service Render, branche
-  `deploy/render-neon-production`).
+- URL de production : `https://quizmaster-backend-5vsw.onrender.com/api/v1/`
+  (service Render, branche `deploy/render-neon-production`).
 - L'APK de démonstration est copié dans `livrables/` lorsque le build
   réussit (fichier non versionné).
 
@@ -75,10 +76,9 @@ gradlew assembleDebug
 copy app\build\outputs\apk\debug\app-debug.apk ..\livrables\quizmaster-debug.apk
 ```
 
-L'APK debug se connecte à l'émulateur (`10.0.2.2:8000`). Pour un téléphone
-réel sur le serveur déployé, renseigner l'URL Render dans l'unique constante
-release de `android-app/app/build.gradle`, puis `gradlew assembleRelease`
-(scénario de démonstration : démarrer le backend local ou déployé, installer
+L'APK debug comme l'APK release se connectent au serveur Render déployé
+(`https://quizmaster-backend-5vsw.onrender.com/api/v1/`). Pour produire l'APK
+release : `gradlew assembleRelease` (scénario de démonstration : installer
 l'APK, s'inscrire, importer un cours .md, générer, passer le quiz, montrer
 l'indicateur de réveil en haut de l'accueil, puis l'historique hors connexion).
 

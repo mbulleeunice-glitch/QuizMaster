@@ -33,8 +33,8 @@ factices est supprimé.
   `mesurer_ia.py` (+ 10 textes de mesure).
 - **Android** (`android-app/`) : génération, quiz 5 questions, résultats avec
   conseils, historique/statistiques, cache SQLite hors connexion signalé,
-  URL `BuildConfig` (debug `10.0.2.2`, release HTTPS unique), délais
-  ≥ 120 s, HTTP clair limité à `10.0.2.2`, tests unitaires DTO/jeton.
+  URL `BuildConfig` unique (HTTPS Render pour tous les builds), délais
+  ≥ 120 s, trafic en clair interdit, tests unitaires DTO/jeton.
 - **Documentation** : contrat et `CHANGELOG_contrat.md` à jour (`advice`,
   `BAD_REQUEST`), `prompt_ia.md`, `metriques_ia.md`, `architecture.md`,
   `guide_utilisation.md`, `rapport_tests.md`, `livrables.md`, README racine
@@ -42,7 +42,7 @@ factices est supprimé.
 
 ## Résultats des tests (statuts réels)
 
-- Backend : `python -m pytest -q` — **112 tests passés, 0 échec** (dont sondes `/health`/`/ready` et garde-fou anti-clé du script de mesure).
+- Backend : `python -m pytest -q` — **111 tests passés, 0 échec** (dont sondes `/health`/`/ready` et garde-fou anti-clé du script de mesure).
 - Android : `testDebugUnitTest` vert, `assembleDebug` **BUILD SUCCESSFUL**
   (2027-01-01), APK de démonstration non versionné.
 - Tests fonctionnels API (mode mock) : inscription, connexion, imports
@@ -66,7 +66,7 @@ checklist ci-dessous, puis de la fusionner après validation.
 
 ## Checklist pour le relecteur
 
-- [ ] `cd backend && python -m pytest -q` vert (112 tests).
+- [ ] `cd backend && python -m pytest -q` vert (111 tests).
 - [ ] Aucun secret : `git log --all -- backend/.env` vide ; pas de clé dans
       le diff ; `backend/.env`, keystore et APK absents du dépôt.
 - [ ] Contrat à jour : `documentation/contrats_api.md` et

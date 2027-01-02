@@ -39,7 +39,7 @@ directement `feature/finalisation-groupe8` ni faire de force-push.
    - Build : `pip install -r requirements.txt`
    - Start : `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
    - Sonde de santé Render : `/health`
-   - Python : `3.12.11` (`PYTHON_VERSION`, version complète exigée par Render, dans `render.yaml` et fichier
+   - Python : `3.12` (`PYTHON_VERSION` dans `render.yaml` et fichier
      `backend/.python-version`)
 3. Variables d'environnement à saisir dans le tableau de bord Render
    (jamais dans le dépôt ; `render.yaml` les déclare en `sync: false`) :
@@ -49,7 +49,7 @@ directement `feature/finalisation-groupe8` ni faire de force-push.
 | `APP_ENV` | Environnement : `development`, `test` ou `production` | `production` |
 | `DEBUG` | Mode débogage | `false` |
 | `DATABASE_URL` | Chaîne Neon (`postgresql://…?sslmode=require`, convertie automatiquement) | secrète |
-| `SECRET_KEY` | Signature JWT. Générer : `python -c "import secrets; print(secrets.token_urlsafe(48))"` | créée automatiquement par Render (`generateValue`) |
+| `SECRET_KEY` | Signature JWT. Générer : `python -c "import secrets; print(secrets.token_urlsafe(48))"` | secrète, 32 octets minimum conseillés, jamais une valeur d'exemple |
 | `AI_PROVIDER` | Fournisseur d'IA : `gemini`, `groq` ou `mock` | `gemini` |
 | `GEMINI_API_KEY` | Clé Google AI Studio (serveur uniquement) | secrète |
 | `GEMINI_MODEL` | Modèle Gemini | `gemini-3.5-flash-lite` |
@@ -58,7 +58,7 @@ directement `feature/finalisation-groupe8` ni faire de force-push.
 | `CORS_ORIGINS` | Origines autorisées (Swagger/tests navigateur) | par ex. `*` en démonstration |
 
 Garde-fous au démarrage : avec `APP_ENV=production`, le backend **refuse de
-démarrer** si `SECRET_KEY` est une valeur d'exemple ou fait moins de 32 octets, ou si
+démarrer** si `SECRET_KEY` est une valeur d'exemple du dépôt ou si
 `DATABASE_URL` pointe vers SQLite. Un avertissement est aussi journalisé si
 `DEBUG=true`.
 
@@ -117,11 +117,13 @@ Optionnel pour les démonstrations : un moniteur externe gratuit
 
 Configuration Android (URL du backend) :
 
-- `android-app/app/build.gradle` définit `BuildConfig.API_BASE_URL` par type
-  de build : debug → `http://10.0.2.2:8000/api/v1/` (émulateur local),
-  release → `https://quizmaster-backend.onrender.com/api/v1/` (Render).
-- Si Render attribue un autre nom de service, remplacer l'URL release par
-  l'URL réelle, puis reconstruire.
+- `android-app/app/build.gradle` définit une seule URL dans `defaultConfig` :
+  `BuildConfig.API_BASE_URL` = `https://quizmaster-backend-5vsw.onrender.com/api/v1/`
+  (Render), pour debug comme pour release.
+- Serveur local : `gradlew assembleDebug -PapiBaseUrl=…` (le HTTP n'est
+  autorisé que dans la variante debug).
+- Si le nom du service Render change, remplacer cette URL unique, puis
+  reconstruire.
 - Le monitoring de disponibilité (`ServerHealthMonitor`) déduit `/health` de
   cette même constante : il fonctionne avec l'URL distante sans autre
   changement.

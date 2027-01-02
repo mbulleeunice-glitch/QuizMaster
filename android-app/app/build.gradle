@@ -24,6 +24,9 @@ android {
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // URL unique de l'API pour tous les types de build (service Render réel),
+        // remplaçable à la compilation par -PapiBaseUrl (voir plus haut).
+        buildConfigField "String", "API_BASE_URL", apiBaseUrl('https://quizmaster-backend-5vsw.onrender.com/api/v1/')
     }
     signingConfigs {
         if (fichierSignature.exists()) {
@@ -36,14 +39,7 @@ android {
         }
     }
     buildTypes {
-        debug {
-            // Émulateur Android : 10.0.2.2 désigne l'hôte de développement.
-            buildConfigField "String", "API_BASE_URL", apiBaseUrl('http://10.0.2.2:8000/api/v1/')
-        }
         release {
-            // URL de production unique (service Render) : à remplacer par
-            // l'URL réelle une fois le service créé, voir documentation/deploiement.md.
-            buildConfigField "String", "API_BASE_URL", apiBaseUrl('https://quizmaster-backend.onrender.com/api/v1/')
             minifyEnabled false
             if (fichierSignature.exists()) signingConfig signingConfigs.release
         }

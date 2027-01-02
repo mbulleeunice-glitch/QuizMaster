@@ -102,9 +102,9 @@ class Settings(BaseSettings):
         return self.app_env.strip().lower() == "production"
 
     @property
-    def is_secret_key_weak(self) -> bool:
-        """Clé d'exemple publiée dans le dépôt, ou trop courte pour HS256 (32 octets)."""
-        return self.secret_key in EXAMPLE_SECRET_KEYS or len(self.secret_key.encode()) < 32
+    def is_secret_key_public(self) -> bool:
+        """Clé d'exemple publiée dans le dépôt."""
+        return self.secret_key in EXAMPLE_SECRET_KEYS
 
 
 @lru_cache

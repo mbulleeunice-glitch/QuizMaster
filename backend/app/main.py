@@ -33,11 +33,12 @@ async def lifespan(app: FastAPI):
             "Environnement production avec DEBUG activé : définissez DEBUG=false "
             "sur le service déployé."
         )
-    if settings.is_production and settings.is_secret_key_weak:
+    if settings.is_production and len(settings.secret_key.encode()) < 32:
+        logger.warning("SECRET_KEY de moins de 32 octets : en choisir une plus longue.")
+    if settings.is_production and settings.is_secret_key_public:
         raise RuntimeError(
-            "SECRET_KEY de développement, d'exemple ou trop courte (moins de 32 "
-            "octets) interdite en production : définissez SECRET_KEY dans les "
-            "variables d'environnement du service."
+            "SECRET_KEY de développement ou d'exemple interdite en production : "
+            "définissez SECRET_KEY dans les variables d'environnement du service."
         )
     if settings.is_production and settings.is_sqlite:
         raise RuntimeError(

@@ -7,7 +7,7 @@ faits que les éléments réellement vérifiés dans cet environnement.
 
 ```text
 Android (release, HTTPS)
-  └─ Retrofit/OkHttp ──▶ https://quizmaster-backend.onrender.com/api/v1/
+  └─ Retrofit/OkHttp ──▶ https://quizmaster-backend-5vsw.onrender.com/api/v1/
                             └─ FastAPI (Render, plan gratuit)
                                  ├─ PostgreSQL Neon (DATABASE_URL, sslmode=require)
                                  ├─ Gemini (GEMINI_API_KEY côté serveur)
@@ -48,7 +48,7 @@ Sondes : `GET /health` (processus) et `GET /ready` (processus + PostgreSQL).
 ## 4. Configuration Render
 
 - Blueprint : `render.yaml` à la racine, service `quizmaster-backend`,
-  racine `backend`, plan gratuit, Python 3.12.11, sonde `/health`.
+  racine `backend`, plan gratuit, Python 3.12, sonde `/health`.
 - Build : `pip install -r requirements.txt`
 - Start : `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - Variables : `APP_ENV=production`, `DEBUG=false`, `AI_PROVIDER=gemini`,
@@ -56,18 +56,17 @@ Sondes : `GET /health` (processus) et `GET /ready` (processus + PostgreSQL).
   `GROQ_MODEL=openai/gpt-oss-20b` ; à saisir dans le tableau de bord
   (`sync: false`) : `DATABASE_URL`, `SECRET_KEY`, `GEMINI_API_KEY`,
   `GROQ_API_KEY`, `CORS_ORIGINS`.
-- Statut : **service non créé**. L'URL prévue
-  `https://quizmaster-backend.onrender.com/health` (et `/ready`, `/docs`,
-  `/`) renvoie aujourd'hui **HTTP 404** : le service n'existe pas encore.
+- Statut : **service créé et en ligne** sur `https://quizmaster-backend-5vsw.onrender.com`
+  (`/health`, `/ready` et `/docs` vérifiés en HTTP 200).
 
 ## 5. Configuration Android
 
 - URL définie par `BuildConfig.API_BASE_URL` dans
-  `android-app/app/build.gradle` :
-  - debug : `http://10.0.2.2:8000/api/v1/` (backend local, émulateur) ;
-  - release : `https://quizmaster-backend.onrender.com/api/v1/` (HTTPS Render).
-- `network_security_config.xml` : HTTP en clair limité à `10.0.2.2`, tout le
-  reste en HTTPS.
+  `android-app/app/build.gradle` (`defaultConfig`) : URL unique
+  `https://quizmaster-backend-5vsw.onrender.com/api/v1/` (HTTPS Render) pour
+  debug comme pour release.
+- `network_security_config.xml` : HTTPS uniquement ; HTTP admis en debug
+  seulement (`app/src/debug`), pour un serveur local.
 - Monitoring : `ServerHealthMonitor` déduit `/health` de la même constante ;
   aucun changement nécessaire pour l'URL distante.
 - Signature release : aucune configuration de signature dans le dépôt
@@ -79,9 +78,9 @@ Sondes : `GET /health` (processus) et `GET /ready` (processus + PostgreSQL).
 
 | Contrôle | Résultat |
 |---|---|
-| Tests backend `python -m pytest -q` | 112 réussis |
+| Tests backend `python -m pytest -q` | 111 réussis |
 | SQL Alembic pour PostgreSQL (`alembic upgrade head --sql`) | généré sans erreur |
-| `GET https://quizmaster-backend.onrender.com/health` | HTTP 404 (service absent) |
+| `GET https://quizmaster-backend-5vsw.onrender.com/health` | HTTP 200 `{"status":"ok"}` |
 | Tests unitaires Android (`testDebugUnitTest`) | 9 tests réussis, 0 échec |
 | Compilation Android debug (`assembleDebug`) | à jour, APK debug existant non écrasé |
 | Compilation Android release (`assembleRelease`) | BUILD SUCCESSFUL avec `-x lintVitalRelease` ; APK `app-release-unsigned.apk` produit (non signé, URL HTTPS Render). La tâche `lintVitalAnalyzeRelease` ne s'est pas terminée dans cet environnement (blocage) ; à relancer sur un poste sain. |

@@ -119,10 +119,15 @@ public final class ServerHealthMonitor {
     }
 
     private void emit() {
-        Listener current = listener;
+        final Listener current = listener;
         if (current == null) return;
-        long elapsed = (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000;
-        current.onState(availability.state(), Math.max(0, elapsed));
+        final ServerAvailability.State state = availability.state();
+        final long elapsed = Math.max(0, (SystemClock.elapsedRealtime() - attemptStartedAt) / 1000);
+        // Les réponses OkHttp arrivent sur un thread réseau : l'interface
+        // (TextView, etc.) doit toujours être mise à jour sur le thread principal.
+        handler.post(() -> {
+            if (listener == current && started) current.onState(state, elapsed);
+        });
     }
 
     private synchronized void performCheck() {
@@ -188,10 +193,16 @@ public final class ServerHealthMonitor {
 
     private boolean hasInternet() {
         if (appContext == null) return true;
-        ConnectivityManager manager =
-                (ConnectivityManager) appContext.getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (manager == null || manager.getActiveNetwork() == null) return false;
-        NetworkCapabilities capabilities = manager.getNetworkCapabilities(manager.getActiveNetwork());
-        return capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        try {
+            ConnectivityManager manager =
+                    (ConnectivityManager) appContext.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (manager == null || manager.getActiveNetwork() == null) return false;
+            NetworkCapabilities capabilities = manager.getNetworkCapabilities(manager.getActiveNetwork());
+            return capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (SecurityException e) {
+            // Permission ACCESS_NETWORK_STATE absente ou refusée : ne jamais
+            // planter le processus ; considérer le réseau comme présent.
+            return true;
+        }
     }
 }

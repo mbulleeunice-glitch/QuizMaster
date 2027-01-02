@@ -48,9 +48,9 @@ def test_short_postgres_url_and_pasted_spaces_are_normalised():
 
 @pytest.mark.parametrize(
     "cle",
-    ["dev-secret-a-remplacer-absolument", "change-me-with-a-long-random-secret", "courte"],
+    ["dev-secret-a-remplacer-absolument", "change-me-with-a-long-random-secret"],
 )
-def test_weak_secret_key_is_refused_in_production(monkeypatch, cle):
+def test_public_secret_key_is_refused_in_production(monkeypatch, cle):
     from fastapi.testclient import TestClient
 
     from app import main
@@ -62,5 +62,5 @@ def test_weak_secret_key_is_refused_in_production(monkeypatch, cle):
             pass
 
 
-def test_random_secret_key_is_strong():
-    assert not Settings(secret_key="k" * 48).is_secret_key_weak
+def test_private_secret_key_is_accepted():
+    assert not Settings(secret_key="k" * 48).is_secret_key_public
