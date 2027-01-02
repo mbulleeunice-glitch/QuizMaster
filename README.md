@@ -49,8 +49,24 @@ procédure complète dans `documentation/deploiement.md`. URL de production :
 du service Render). L'APK de démonstration est copié dans `livrables/`
 lorsque le build réussit (fichier non versionné).
 
+## Générer l'APK de démonstration
+
+```bat
+cd android-app
+gradlew assembleDebug
+copy app\build\outputs\apk\debug\app-debug.apk ..\livrables\quizmaster-debug.apk
+```
+
+L'APK debug se connecte à l'émulateur (`10.0.2.2:8000`). Pour un téléphone
+réel sur le serveur déployé, renseigner l'URL Render dans l'unique constante
+release de `android-app/app/build.gradle`, puis `gradlew assembleRelease`
+(scénario de démonstration : démarrer le backend local ou déployé, installer
+l'APK, s'inscrire, importer un cours .md, générer, passer le quiz, montrer
+l'indicateur de réveil en haut de l'accueil, puis l'historique hors connexion).
+
 ## Documentation
 
+- Disponibilité/réveil du serveur : `documentation/disponibilite_serveur.md`
 - Utilisation : `documentation/guide_utilisation.md`
 - Architecture : `documentation/architecture.md`
 - Tests : `documentation/rapport_tests.md`

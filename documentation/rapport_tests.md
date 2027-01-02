@@ -6,7 +6,9 @@ que les tests effectivement exécutés dans cet environnement.
 ## 1. Tests automatisés backend (pytest)
 
 - Commande : `python -m pytest -q` (dans `backend/`, `AI_PROVIDER=mock`)
-- Résultat : **98 tests passés, 0 échec** (1 avertissement de dépréciation
+- Résultat : **104 tests passés, 0 échec** (98 historiques + sondes
+  `/health`-`/ready` + garde-fou `--autorise-reel` du script de mesure ;
+  1 avertissement de dépréciation
   sans rapport avec le projet, dans starlette/anyio).
 - Couverture : authentification, import (PDF/DOCX/MD, rejets 413/415/422),
   extraction de texte, validation du JSON de l'IA (dont `advice`),
@@ -58,6 +60,44 @@ avec l'URL de développement `http://10.0.2.2:8000/api/v1/`.
 Ces étapes restent couvertes par les tests fonctionnels API (§2) et les
 tests unitaires Android (§4) ; le parcours complet sur émulateur sain ou
 téléphone réel reste à exécuter par un humain.
+
+**Refonte UI/UX du 2027-01-02** (même émulateur, build avec la nouvelle
+identité) : captures réelles dans `documentation/visuels/` — l'écran de
+démarrage système affiche la nouvelle icône adaptative (Q cyan sur dégradé
+nuit→violet) et le splash applicatif (logo, « Learn smarter. Challenge
+yourself. », indicateur de progression) ainsi que l'écran de connexion
+refondu (carte, champs, œil de visibilité, bouton principal) sont
+**validés visuellement**. L'accueil connecté n'a pas pu être capturé :
+la saisie automatisée du mot de passe reste non fiable dans cet
+émulateur et l'injection de jeton via `run-as` y est refusée ; les écrans
+connectés (accueil, quiz, résultats, statistiques, profil) sont donc
+**implémentés mais non inspectés visuellement** sur cette session.
+
+**Audit visuel final du 2027-01-02** (second passage, même AVD, backend
+mock sur base temporaire dédiée, compte de démonstration créé pour
+l'audit) : le parcours complet a été exécuté sur l'émulateur —
+inscription (201), connexion (200), import d'un .md via le sélecteur de
+fichiers (201, carte du cours et compteur mis à jour), génération mockée
+(201, aucun `correct_label` visible avant soumission — vérifié sur
+capture), sélection des réponses avec état coché visible, dialogue de
+confirmation, soumission (5/5, anneau à 100 %, correction détaillée),
+statistiques/historique (1 tentative, 100 %), profil (données du
+backend), déconnexion (retour à la connexion), mode sombre (accueil et
+connexion capturés). L'indicateur affiche « Serveur opérationnel » (vert)
+sur l'accueil. Captures : `documentation/visuels/` (13 fichiers, dont
+l'icône dans le lanceur, sans rognage). Défauts constatés puis corrigés
+et revalidés par capture : padding horizontal perdu sur quiz/résultats
+(`fitsSystemWindows` déplacé vers la racine ScrollView), coins carrés de
+la carte dégradée d'accueil (nouveau `bg_gradient_card` arrondi), icône
+d'import blanche invisible sur bouton clair (teinte `qm_brand`), texte
+« Se déconnecter » collé aux bords (padding des boutons dans le design
+system), hint du mot de passe tronqué à l'inscription (texte raccourci).
+Non capturé : le dialogue de génération (le mock répond trop vite pour
+la capture) — génération validée fonctionnellement (201 + écran de
+quiz), dialogue **partiellement validé**. Statuts : splash, connexion,
+inscription, accueil, quiz, confirmation, résultats, statistiques,
+profil, mode sombre et icône lanceur **VALIDÉS VISUELLEMENT et
+FONCTIONNELLEMENT** sur émulateur ; téléphone physique non testé.
 
 ## 4. Tests unitaires et build Android
 

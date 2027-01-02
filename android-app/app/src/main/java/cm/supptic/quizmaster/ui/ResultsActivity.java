@@ -20,6 +20,7 @@ public class ResultsActivity extends AppCompatActivity {
         int score = getIntent().getIntExtra(EXTRA_SCORE, 0);
         int total = getIntent().getIntExtra(EXTRA_TOTAL, 0);
         double percentage = getIntent().getDoubleExtra(EXTRA_PERCENTAGE, 0.0);
+        ((CircleScoreView) findViewById(R.id.circle_score)).setPercentage(percentage);
         ((TextView) findViewById(R.id.score)).setText(
                 "Score : " + score + " / " + total + " (" + String.format("%.0f%%", percentage) + ")");
         ((TextView) findViewById(R.id.corrections)).setText(

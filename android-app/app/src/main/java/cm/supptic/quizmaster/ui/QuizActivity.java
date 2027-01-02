@@ -65,14 +65,26 @@ public class QuizActivity extends AppCompatActivity {
     private void display(int index) {
         current = index;
         counter.setText("Question " + (index + 1) + " sur " + questionIds.size());
+        android.widget.ProgressBar progress = findViewById(R.id.progress_quiz);
+        progress.setMax(questionIds.size());
+        progress.setProgress(index + 1);
         statementView.setText(statements.get(index));
         optionsGroup.removeAllViews();
         for (int i = 0; i < 4; i++) {
             String entry = flatOptions.get(index * 4 + i);
             RadioButton radio = new RadioButton(this);
-            radio.setText(entry.substring(2));
+            radio.setText(entry.substring(0, 1) + ". " + entry.substring(2));
             radio.setTag(entry.substring(0, 1));
             radio.setTextSize(16f);
+            radio.setPadding(24, 24, 24, 24);
+            radio.setMinHeight(96);
+            radio.setBackgroundResource(R.drawable.bg_option_selector);
+            android.widget.LinearLayout.LayoutParams params =
+                    new android.widget.LinearLayout.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.setMargins(0, 0, 0, 16);
+            radio.setLayoutParams(params);
             optionsGroup.addView(radio);
         }
         if (chosen[index] != null) {
@@ -97,7 +109,14 @@ public class QuizActivity extends AppCompatActivity {
         if (current < questionIds.size() - 1) {
             display(current + 1);
         } else {
-            submit();
+            // Confirmation avant soumission définitive (un seul envoi accepté ensuite).
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Valider le quiz ?")
+                    .setMessage("Vos réponses seront transmises et corrigées. "
+                            + "Vous ne pourrez plus les modifier.")
+                    .setPositiveButton("Valider", (d, w) -> submit())
+                    .setNegativeButton("Revoir mes réponses", (d, w) -> d.dismiss())
+                    .show();
         }
     }
 

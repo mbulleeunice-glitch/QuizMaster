@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design system QuizMaster — palette nuit harmonisée. -->
+<resources>
+    <color name="qm_night">#0B1026</color>
+    <color name="qm_electric">#3B82F6</color>
+    <color name="qm_cyan">#22D3EE</color>
+    <color name="qm_violet">#8B5CF6</color>
+    <color name="qm_on_brand">#FFFFFF</color>
+
+    <color name="qm_background">#0B1026</color>
+    <color name="qm_surface">#171E38</color>
+    <color name="qm_surface_variant">#1E2748</color>
+    <color name="qm_on_background">#F2F4FA</color>
+    <color name="qm_on_surface_variant">#A5AEC4</color>
+    <color name="qm_outline">#3A4568</color>
+    <color name="qm_brand">#3B82F6</color>
+
+    <color name="qm_success">#4CAF50</color>
+    <color name="qm_warning">#FB8C00</color>
+    <color name="qm_error">#EF5350</color>
+    <color name="qm_neutral_dot">#9E9E9E</color>
+</resources>

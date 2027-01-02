@@ -1,33 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accueil : tableau de bord (statut serveur, salutation, carte IA,
+     accès rapides, liste des cours) + navigation inférieure. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:fitsSystemWindows="true"
-    android:padding="24dp">
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:orientation="vertical">
 
-  <TextView android:id="@+id/welcome"
-      android:layout_width="match_parent" android:layout_height="wrap_content"
-      android:text="Bienvenue" android:textSize="22sp"/>
+    <ScrollView
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:animateLayoutChanges="true"
+            android:orientation="vertical" android:padding="@dimen/qm_space_lg">
 
-  <Button android:id="@+id/upload"
-      android:layout_width="match_parent" android:layout_height="wrap_content"
-      android:text="Importer un cours"/>
+            <!-- Disponibilité du backend : pastille + libellé, toucher = réessayer -->
+            <LinearLayout android:id="@+id/server_status" style="@style/QmCard"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:padding="@dimen/qm_space_sm">
 
-  <TextView
-      android:layout_width="match_parent" android:layout_height="wrap_content"
-      android:layout_marginTop="16dp"
-      android:text="Mes cours — touchez un cours pour générer son quiz"
-      android:textSize="16sp"/>
+                <TextView android:id="@+id/server_dot"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="●" android:textColor="@color/qm_neutral_dot" android:textSize="18sp"/>
 
-  <ListView android:id="@+id/courses"
-      android:layout_width="match_parent" android:layout_height="0dp"
-      android:layout_weight="1"/>
+                <TextView android:id="@+id/server_text"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/qm_space_sm"
+                    android:text="Vérification du serveur..." android:textSize="14sp"/>
+            </LinearLayout>
 
-  <Button android:id="@+id/stats"
-      android:layout_width="match_parent" android:layout_height="wrap_content"
-      android:text="Historique et statistiques"/>
+            <!-- Salutation + avatar -->
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/qm_space_md"
+                android:gravity="center_vertical" android:orientation="horizontal">
 
-  <Button android:id="@+id/logout"
-      android:layout_width="match_parent" android:layout_height="wrap_content"
-      android:text="Se déconnecter"/>
+                <TextView android:id="@+id/avatar_initial"
+                    android:layout_width="@dimen/qm_avatar_size"
+                    android:layout_height="@dimen/qm_avatar_size"
+                    android:background="@drawable/bg_avatar"
+                    android:gravity="center"
+                    android:text="Q" android:textColor="@color/qm_on_brand"
+                    android:textSize="20sp" android:textStyle="bold"/>
+
+                <TextView android:id="@+id/welcome"
+                    style="@style/QmTextTitle"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/qm_space_md" android:text="Bienvenue"/>
+            </LinearLayout>
+
+            <!-- Carte principale : création de quiz assistée par IA -->
+            <LinearLayout style="@style/QmCard"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/qm_space_md"
+                android:background="@drawable/bg_gradient_card"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Créer un quiz avec QuizMaster"
+                    android:textColor="@color/qm_on_brand" android:textSize="20sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/qm_space_xs"
+                    android:text="Importez un PDF, DOCX ou Markdown : QuizMaster construit 5 questions, avec repli automatique en cas d'indisponibilité."
+                    android:textColor="#DCE6FF" android:textSize="@dimen/qm_text_body"/>
+
+                <Button android:id="@+id/upload" style="@style/QmButtonSecondary"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/qm_space_md"
+                    android:drawableLeft="@drawable/ic_upload"
+                    android:drawableTint="@color/qm_brand"
+                    android:text="Importer un cours"/>
+            </LinearLayout>
+
+            <!-- Accès rapides -->
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/qm_space_md" android:orientation="horizontal">
+
+                <LinearLayout style="@style/QmCard"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+
+                    <TextView android:id="@+id/courses_count"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="—" android:textSize="24sp" android:textStyle="bold"/>
+
+                    <TextView style="@style/QmTextCaption"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Cours importés"/>
+                </LinearLayout>
+
+                <Button android:id="@+id/stats" style="@style/QmButtonSecondary"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/qm_space_sm" android:layout_weight="1"
+                    android:text="Historique et statistiques"/>
+            </LinearLayout>
+
+            <TextView style="@style/QmTextSubtitle"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/qm_space_lg"
+                android:text="Mes cours — touchez un cours pour générer son quiz"/>
+
+            <TextView android:id="@+id/empty_courses" style="@style/QmTextCaption"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/qm_space_sm"
+                android:text="Aucun cours pour le moment : importez votre premier document pour commencer."
+                android:visibility="gone"/>
+
+            <ListView android:id="@+id/courses"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:divider="@null" android:dividerHeight="8dp"/>
+
+            <Button android:id="@+id/logout" style="@style/QmButtonSecondary"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/qm_space_lg" android:text="Se déconnecter"/>
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/layout_bottom_nav"/>
 </LinearLayout>

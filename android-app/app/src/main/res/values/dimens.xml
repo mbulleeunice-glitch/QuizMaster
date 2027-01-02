@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Espacements, rayons et tailles du design system. -->
+<resources>
+    <dimen name="qm_space_xs">4dp</dimen>
+    <dimen name="qm_space_sm">8dp</dimen>
+    <dimen name="qm_space_md">16dp</dimen>
+    <dimen name="qm_space_lg">24dp</dimen>
+    <dimen name="qm_space_xl">32dp</dimen>
+
+    <dimen name="qm_radius_sm">8dp</dimen>
+    <dimen name="qm_radius_md">14dp</dimen>
+    <dimen name="qm_radius_lg">20dp</dimen>
+    <dimen name="qm_radius_pill">28dp</dimen>
+
+    <dimen name="qm_text_title">22sp</dimen>
+    <dimen name="qm_text_subtitle">16sp</dimen>
+    <dimen name="qm_text_body">15sp</dimen>
+    <dimen name="qm_text_caption">13sp</dimen>
+
+    <dimen name="qm_touch_min">48dp</dimen>
+    <dimen name="qm_logo_size">72dp</dimen>
+    <dimen name="qm_avatar_size">44dp</dimen>
+</resources>

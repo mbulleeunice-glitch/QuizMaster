@@ -5,7 +5,9 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.OpenableColumns;
+import android.view.View;
 import android.widget.*;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -16,7 +18,10 @@ import java.util.ArrayList;
 import cm.supptic.quizmaster.R;
 import cm.supptic.quizmaster.model.Models.*;
 import cm.supptic.quizmaster.network.ApiClient;
+import cm.supptic.quizmaster.network.ServerHealthMonitor;
 import cm.supptic.quizmaster.util.ApiCallback;
+import cm.supptic.quizmaster.util.BottomNav;
+import cm.supptic.quizmaster.util.ServerAvailability;
 import cm.supptic.quizmaster.util.TokenStore;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -24,9 +29,10 @@ import okhttp3.RequestBody;
 
 public class HomeActivity extends AppCompatActivity {
     private static final int MAX_SIZE = 5 * 1024 * 1024;
-    private ArrayAdapter<String> adapter;
+    private ArrayAdapter<Course> adapter;
     private final java.util.List<Course> courses = new ArrayList<>();
     private Button upload;
+    private ProgressDialog importDialog;
 
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
@@ -38,7 +44,20 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
         TextView welcome = findViewById(R.id.welcome);
         upload = findViewById(R.id.upload);
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>());
+        adapter = new ArrayAdapter<Course>(this, R.layout.item_course, new ArrayList<>()) {
+            @Override public View getView(int position, View convertView, android.view.ViewGroup parent) {
+                View row = convertView != null ? convertView
+                        : getLayoutInflater().inflate(R.layout.item_course, parent, false);
+                Course course = getItem(position);
+                ((TextView) row.findViewById(R.id.course_title)).setText(course.title);
+                String meta = course.file_type != null ? course.file_type.toUpperCase() : "";
+                if (course.created_at != null && course.created_at.length() >= 10) {
+                    meta += " · " + course.created_at.substring(0, 10);
+                }
+                ((TextView) row.findViewById(R.id.course_meta)).setText(meta);
+                return row;
+            }
+        };
         ((ListView) findViewById(R.id.courses)).setAdapter(adapter);
         ((ListView) findViewById(R.id.courses)).setOnItemClickListener((parent, view, position, id) ->
                 generateQuiz(courses.get(position)));
@@ -52,22 +71,111 @@ public class HomeActivity extends AppCompatActivity {
             finish();
         });
         ApiClient.get(this).me().enqueue(new ApiCallback<User>(this) {
-            @Override public void onSuccess(User u) { welcome.setText("Bienvenue, " + u.full_name); }
+            @Override public void onSuccess(User u) {
+                welcome.setText("Bienvenue, " + u.full_name);
+                if (u.full_name != null && !u.full_name.isEmpty()) {
+                    ((TextView) findViewById(R.id.avatar_initial))
+                            .setText(u.full_name.substring(0, 1).toUpperCase());
+                }
+            }
         });
         loadCourses();
+        demarrerIndicateurServeur();
+        BottomNav.bind(this, "home");
     }
 
-    /** Génération du quiz : la première requête peut être lente (réveil du serveur gratuit). */
+    private TextView serverDot;
+    private TextView serverText;
+
+    /**
+     * Indicateur intelligent de disponibilité du backend : une seule sonde
+     * centralisée (/health), états vert/orange/rouge/gris, compteur pendant
+     * le réveil, toucher pour réessayer. Voir ServerHealthMonitor.
+     */
+    private void demarrerIndicateurServeur() {
+        serverDot = findViewById(R.id.server_dot);
+        serverText = findViewById(R.id.server_text);
+        View zoneStatut = findViewById(R.id.server_status);
+        zoneStatut.setOnClickListener(v -> ServerHealthMonitor.getInstance().checkNow());
+        ServerHealthMonitor.getInstance().start(this, this::afficherEtatServeur);
+    }
+
+    private void afficherEtatServeur(ServerAvailability.State etat, long secondes) {
+        if (serverText == null) return;
+        String texte;
+        int couleur;
+        switch (etat) {
+            case ACTIF:
+                texte = "Serveur opérationnel";
+                couleur = getColor(R.color.qm_success);
+                break;
+            case REVEIL:
+                texte = "Réveil du serveur en cours..." + (secondes > 0 ? " (" + secondes + " s)" : "");
+                couleur = getColor(R.color.qm_warning);
+                break;
+            case HORS_SERVICE:
+                texte = "Serveur indisponible — touchez pour réessayer";
+                couleur = getColor(R.color.qm_error);
+                break;
+            case PAS_DE_CONNEXION:
+                texte = "Pas de connexion Internet sur cet appareil";
+                couleur = getColor(R.color.qm_neutral_dot);
+                break;
+            case VERIFICATION:
+            default:
+                texte = "Vérification du serveur..." + (secondes > 0 ? " (" + secondes + " s)" : "");
+                couleur = getColor(R.color.qm_neutral_dot);
+                break;
+        }
+        serverText.setText(texte);
+        serverDot.setTextColor(couleur);
+    }
+
+    @Override protected void onDestroy() {
+        ServerHealthMonitor.getInstance().stop();
+        super.onDestroy();
+    }
+
+    /**
+     * Génération du quiz : la première requête peut être lente (réveil du
+     * serveur gratuit). Le dialogue indique le temps écoulé et fait défiler
+     * des étapes au présent — aucune n'est annoncée comme terminée tant que
+     * le serveur n'a pas répondu.
+     */
     private void generateQuiz(Course course) {
         ProgressDialog dialog = new ProgressDialog(this);
+        String[] etapes = {
+                "Analyse du document en cours…",
+                "Extraction des connaissances en cours…",
+                "Construction des questions en cours…",
+                "Préparation du quiz en cours…"
+        };
         dialog.setTitle("Génération du quiz…");
-        dialog.setMessage("Le serveur peut mettre environ une minute à se réveiller "
+        dialog.setMessage(etapes[0] + " (0 s)\n"
+                + "Le serveur peut mettre environ une minute à se réveiller "
                 + "lors d'une première requête. Merci de patienter.");
         dialog.setCancelable(false);
         dialog.show();
+        final android.os.Handler compteur = new android.os.Handler(android.os.Looper.getMainLooper());
+        final long debut = SystemClock.elapsedRealtime();
+        final Runnable tick = new Runnable() {
+            @Override public void run() {
+                if (!dialog.isShowing()) return;
+                long secondes = (SystemClock.elapsedRealtime() - debut) / 1000;
+                String etape = etapes[(int) ((secondes / 5) % etapes.length)];
+                dialog.setMessage(etape + " (" + secondes + " s)\n"
+                        + "Le serveur peut mettre environ une minute à se réveiller "
+                        + "lors d'une première requête. Merci de patienter.");
+                compteur.postDelayed(this, 1000);
+            }
+        };
+        compteur.post(tick);
         ApiClient.get(this).generate(new GenerateRequest(course.id))
                 .enqueue(new ApiCallback<Quiz>(this) {
-            @Override public void onDone() { dialog.dismiss(); }
+            @Override public void onDone() {
+                compteur.removeCallbacks(tick);
+                dialog.dismiss();
+            }
             @Override public void onSuccess(Quiz quiz) {
                 ArrayList<String> ids = new ArrayList<>(), statements = new ArrayList<>(),
                         options = new ArrayList<>();
@@ -96,14 +204,22 @@ public class HomeActivity extends AppCompatActivity {
                 courses.clear();
                 for (Course c : list.items) {
                     courses.add(c);
-                    adapter.add(c.title + " (" + c.file_type + ")");
+                    adapter.add(c);
                 }
+                ((TextView) findViewById(R.id.courses_count)).setText(String.valueOf(courses.size()));
+                findViewById(R.id.empty_courses).setVisibility(
+                        courses.isEmpty() ? View.VISIBLE : View.GONE);
             }
         });
     }
 
     private void sendFile(Uri uri) {
         upload.setEnabled(false);
+        importDialog = new ProgressDialog(this);
+        importDialog.setTitle("Import du cours…");
+        importDialog.setMessage("Lecture et envoi du document…");
+        importDialog.setCancelable(false);
+        importDialog.show();
         new Thread(() -> {
             try {
                 String name = fileName(uri);
@@ -126,7 +242,10 @@ public class HomeActivity extends AppCompatActivity {
                         RequestBody.create(out.toByteArray(), MediaType.parse("application/octet-stream")));
                 RequestBody titlePart = RequestBody.create(title, MediaType.parse("text/plain"));
                 ApiClient.get(this).upload(file, titlePart).enqueue(new ApiCallback<Course>(this) {
-                    @Override public void onDone() { upload.setEnabled(true); }
+                    @Override public void onDone() {
+                        upload.setEnabled(true);
+                        if (importDialog != null && importDialog.isShowing()) importDialog.dismiss();
+                    }
                     @Override public void onSuccess(Course c) {
                         Toast.makeText(HomeActivity.this, "Cours importé", Toast.LENGTH_SHORT).show();
                         loadCourses();
@@ -150,6 +269,7 @@ public class HomeActivity extends AppCompatActivity {
     private void fail(String message) {
         runOnUiThread(() -> {
             upload.setEnabled(true);
+            if (importDialog != null && importDialog.isShowing()) importDialog.dismiss();
             Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         });
     }

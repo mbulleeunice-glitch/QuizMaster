@@ -29,6 +29,7 @@ dans l'ordre. Aucune clé ne doit jamais être écrite dans le dépôt.
 
 | Variable | Rôle | Valeur |
 |---|---|---|
+| `APP_ENV` | Environnement : `development`, `test` ou `production` (avertissement renforcé si `production` + `DEBUG=true`) | `production` |
 | `DATABASE_URL` | Chaîne Neon (`postgresql://…`, convertie automatiquement) | secrète |
 | `SECRET_KEY` | Signature JWT. Générer : `python -c "import secrets; print(secrets.token_urlsafe(48))"` | secrète, jamais la valeur de développement (un avertissement est journalisé au démarrage si elle est utilisée) |
 | `AI_PROVIDER` | Fournisseur d'IA : `gemini`, `groq` ou `mock` | `gemini` |
@@ -40,8 +41,30 @@ dans l'ordre. Aucune clé ne doit jamais être écrite dans le dépôt.
 
 4. Vérifications après déploiement :
    - `https://<service>.onrender.com/health` → `{"status": "ok"}`
+   - `https://<service>.onrender.com/ready` → `200` si PostgreSQL répond, `503` sinon (aucune information sensible exposée)
    - `https://<service>.onrender.com/docs` (Swagger)
+   - ou en une commande : `python backend/scripts/verifier_deploiement.py https://<service>.onrender.com`
    - journaux Render : aucun avertissement « SECRET_KEY de développement ».
+
+## 2 bis. Migrations Alembic en production
+
+La commande de démarrage Render applique les migrations avant Uvicorn
+(`alembic upgrade head && uvicorn …`). Ne jamais réinitialiser une base réelle.
+
+- **Première initialisation** : base Neon vide → déployer le service tel quel
+  (les migrations créent les tables) ou rejouer
+  `database/creation_postgresql.sql`, puis vérifier (ci-dessous).
+- **Migration normale** : pousser le code contenant la nouvelle migration ;
+  redéployer le service (la commande de démarrage rejoue `alembic upgrade head`,
+  sans effet destructif).
+- **Vérification** : `alembic current` doit afficher le dernier identifiant
+  (`0002`), `GET /ready` doit renvoyer `200`, et la suite de tests doit passer
+  avant déploiement (`python -m pytest -q`).
+- **Restauration en cas de problème** : Neon propose des points de restauration
+  (instantanés) du projet ; restaurer l'instantané antérieur au déploiement
+  fautif, redéployer le commit précédent du code, puis revérifier `/ready` et
+  `/health`. Ne jamais lancer de `downgrade base` sur la production sans
+  sauvegarde vérifiée.
 
 ## 3. Plan gratuit Render et application Android
 

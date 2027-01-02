@@ -1,36 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Statistiques et historique : relevés du serveur ou cache local signalé. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:orientation="vertical">
 
-    <TextView android:id="@+id/summary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textSize="18sp"/>
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical" android:padding="@dimen/qm_space_lg">
 
-    <TextView android:id="@+id/cache_notice"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Hors connexion : données affichées depuis le cache local de l'appareil."
-        android:visibility="gone"/>
+        <TextView android:id="@+id/summary" style="@style/QmTextSubtitle"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:lineSpacingMultiplier="1.3"/>
 
-    <Button android:id="@+id/retry"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Réessayer"/>
+        <TextView android:id="@+id/cache_notice" style="@style/QmTextCaption"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/qm_space_sm"
+            android:text="Hors connexion : données affichées depuis le cache local de l'appareil."
+            android:visibility="gone"/>
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Historique"
-        android:textSize="18sp"/>
+        <Button android:id="@+id/retry" style="@style/QmButtonSecondary"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/qm_space_sm" android:text="Réessayer"/>
 
-    <ListView android:id="@+id/history"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
+        <TextView style="@style/QmTextSubtitle"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/qm_space_lg" android:text="Historique"/>
+
+        <TextView android:id="@+id/empty_history" style="@style/QmTextCaption"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/qm_space_sm"
+            android:text="Aucune tentative pour le moment : terminez un premier quiz pour le voir ici."
+            android:visibility="gone"/>
+
+        <ListView android:id="@+id/history"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:divider="@null" android:dividerHeight="8dp"/>
+    </LinearLayout>
+
+    <include layout="@layout/layout_bottom_nav"/>
 </LinearLayout>

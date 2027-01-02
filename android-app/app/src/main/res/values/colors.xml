@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design system QuizMaster — palette jour (voir values-night pour le soir).
+     Direction : bleu nuit profond, bleu électrique, cyan lumineux,
+     violet technologique, blanc cassé, gris bleuté. -->
+<resources>
+    <color name="qm_night">#0B1026</color>
+    <color name="qm_electric">#2563EB</color>
+    <color name="qm_cyan">#22D3EE</color>
+    <color name="qm_violet">#7C3AED</color>
+    <color name="qm_on_brand">#FFFFFF</color>
+
+    <color name="qm_background">#F6F7FB</color>
+    <color name="qm_surface">#FFFFFF</color>
+    <color name="qm_surface_variant">#EEF1F8</color>
+    <color name="qm_on_background">#141A2E</color>
+    <color name="qm_on_surface_variant">#5B6478</color>
+    <color name="qm_outline">#C7CEDD</color>
+    <color name="qm_brand">#1D4ED8</color>
+
+    <color name="qm_success">#2E7D32</color>
+    <color name="qm_warning">#EF6C00</color>
+    <color name="qm_error">#C62828</color>
+    <color name="qm_neutral_dot">#757575</color>
+</resources>

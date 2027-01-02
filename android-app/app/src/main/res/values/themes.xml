@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thème applicatif : NoActionBar (en-têtes dans les layouts),
+     fond et accent pilotés par le design system, clair/sombre harmonisés. -->
+<resources>
+    <style name="Theme.QuizMaster" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/qm_background</item>
+        <item name="android:textColorPrimary">@color/qm_on_background</item>
+        <item name="android:textColorSecondary">@color/qm_on_surface_variant</item>
+        <item name="colorPrimary">@color/qm_brand</item>
+        <item name="colorAccent">@color/qm_cyan</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+
+    <style name="Theme.QuizMaster.Splash" parent="Theme.QuizMaster">
+        <item name="android:windowBackground">@drawable/bg_gradient_brand</item>
+    </style>
+</resources>

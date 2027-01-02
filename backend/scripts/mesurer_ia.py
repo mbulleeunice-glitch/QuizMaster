@@ -5,12 +5,17 @@ Lance 10 générations Gemini réelles à partir des fichiers
 la validité du JSON, puis réécrit ``documentation/metriques_ia.md`` avec un
 tableau et une synthèse. Aucune clé n'est affichée ni écrite dans le résultat.
 
-Prérequis : ``backend/.env`` avec une vraie ``GEMINI_API_KEY``
-(``AI_PROVIDER`` est forcé à ``gemini`` par ce script).
+Sécurité : ce script ne charge jamais automatiquement les clés présentes
+dans ``backend/.env``. Une mesure réelle exige l'autorisation explicite
+``--autorise-reel`` ; sans elle, le script s'arrête immédiatement, avant
+tout import de la configuration et tout appel réseau.
+
+Prérequis (après autorisation) : ``backend/.env`` avec une vraie
+``GEMINI_API_KEY`` (``AI_PROVIDER`` est forcé à ``gemini`` par ce script).
 Si la clé est absente, le script s'arrête proprement sans rien mesurer.
 
 Usage (depuis le dossier backend/) :
-    python scripts/mesurer_ia.py
+    python scripts/mesurer_ia.py --autorise-reel
 """
 
 import sys
@@ -40,7 +45,18 @@ def _quiz_json_valide(questions: list[dict]) -> bool:
     return True
 
 
+AUTORISATION = "--autorise-reel"
+
+
 def main() -> int:
+    # Garde-fou : sans autorisation explicite, on ne charge ni la
+    # configuration (donc pas backend/.env) ni aucun client IA.
+    if AUTORISATION not in sys.argv[1:]:
+        print("Mesure réelle non autorisée : relancez avec --autorise-reel "
+              "pour confirmer explicitement l'usage de la clé de backend/.env. "
+              "Aucune configuration chargée, aucun appel effectué.")
+        return 2
+
     sys.path.insert(0, str(BACKEND_DIR))
 
     from app.core.config import settings

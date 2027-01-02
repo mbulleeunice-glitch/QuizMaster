@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar : cercle en dégradé de marque (initiale par-dessus). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient android:startColor="#2563EB" android:centerColor="#4C1D95"
+        android:endColor="#7C3AED" android:angle="315"/>
+</shape>

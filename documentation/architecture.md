@@ -15,7 +15,13 @@ Android (Java/XML, android-app/)
   (toutes les routes du contrat), jeton JWT dans `TokenStore` envoyé par un
   intercepteur OkHttp (401 → retour à la connexion), URL de base selon le
   type de build (`BuildConfig.API_BASE_URL` : émulateur `10.0.2.2` en debug,
-  HTTPS Render en release), délais réseau ≥ 120 s.
+  HTTPS Render en release), délais réseau ≥ 120 s. L'écran d'accueil affiche
+  un indicateur de disponibilité du backend (pastille + libellé + compteur),
+  piloté par la sonde centralisée `ServerHealthMonitor` sur `/health` :
+  voir `documentation/disponibilite_serveur.md`.
+- **Hors connexion** : seul le dernier relevé de statistiques/historique
+  (cache SQLite local, signalé comme tel) reste consultable ; tout le reste
+  nécessite le réseau, et rien de local n'est jamais présenté comme synchronisé.
 - **Backend** (`backend/`, FastAPI, une seule application `app/main.py`) :
   routes `/api/v1/auth`, `/courses`, `/quizzes` (generate, GET, submit),
   `/statistics`. Format d'erreur unique `{detail, code}` (contrat :

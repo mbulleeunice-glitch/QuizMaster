@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     # --- Application ---------------------------------------------------------
     app_name: str = "QuizMaster API"
     app_version: str = "1.0.0"
+    # Environnement explicite : development (défaut), test ou production.
+    # Sert à distinguer les configurations (avertissements renforcés en prod).
+    app_env: str = "development"
     debug: bool = True
     api_v1_prefix: str = "/api/v1"
 
@@ -82,6 +85,10 @@ class Settings(BaseSettings):
     @property
     def is_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() == "production"
 
 
 @lru_cache

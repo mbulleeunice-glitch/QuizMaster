@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Styles réutilisables du design system (cartes, boutons, champs, titres). -->
+<resources>
+    <style name="QmTextTitle">
+        <item name="android:textSize">@dimen/qm_text_title</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/qm_on_background</item>
+    </style>
+
+    <style name="QmTextSubtitle">
+        <item name="android:textSize">@dimen/qm_text_subtitle</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/qm_on_background</item>
+    </style>
+
+    <style name="QmTextBody">
+        <item name="android:textSize">@dimen/qm_text_body</item>
+        <item name="android:textColor">@color/qm_on_background</item>
+    </style>
+
+    <style name="QmTextCaption">
+        <item name="android:textSize">@dimen/qm_text_caption</item>
+        <item name="android:textColor">@color/qm_on_surface_variant</item>
+    </style>
+
+    <style name="QmCard">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:padding">@dimen/qm_space_md</item>
+    </style>
+
+    <style name="QmButtonPrimary">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textColor">@color/qm_on_brand</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">@dimen/qm_touch_min</item>
+        <item name="android:paddingLeft">@dimen/qm_space_md</item>
+        <item name="android:paddingRight">@dimen/qm_space_md</item>
+    </style>
+
+    <style name="QmButtonSecondary">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+        <item name="android:textColor">@color/qm_brand</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">@dimen/qm_touch_min</item>
+        <item name="android:paddingLeft">@dimen/qm_space_md</item>
+        <item name="android:paddingRight">@dimen/qm_space_md</item>
+    </style>
+
+    <style name="QmInput">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingLeft">@dimen/qm_space_md</item>
+        <item name="android:paddingRight">@dimen/qm_space_md</item>
+        <item name="android:minHeight">@dimen/qm_touch_min</item>
+        <item name="android:textColor">@color/qm_on_background</item>
+        <item name="android:textColorHint">@color/qm_on_surface_variant</item>
+    </style>
+</resources>

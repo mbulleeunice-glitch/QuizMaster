@@ -1,4 +1,4 @@
-"""Vérification d'un déploiement QuizMaster : /health et /docs.
+"""Vérification d'un déploiement QuizMaster : /health, /ready et /docs.
 
 Usage :
     python scripts/verifier_deploiement.py https://<service>.onrender.com
@@ -18,7 +18,7 @@ DELAI_SECONDES = 180  # couvre le réveil du service gratuit Render
 def verifier(url_base: str) -> bool:
     url_base = url_base.rstrip("/")
     ok = True
-    for chemin, etiquette in (("/health", "santé"), ("/docs", "documentation Swagger")):
+    for chemin, etiquette in (("/health", "santé"), ("/ready", "base de données"), ("/docs", "documentation Swagger")):
         url = url_base + chemin
         try:
             reponse = httpx.get(url, timeout=DELAI_SECONDES)

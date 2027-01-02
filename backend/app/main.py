@@ -5,10 +5,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
-from app.db.database import init_db
+from app.db.database import engine, init_db
 from app.exercices.routes_test import router as exercices_router
 from app.routers import auth, courses, quizzes, statistics
 
@@ -25,6 +27,11 @@ async def lifespan(app: FastAPI):
         logger.warning(
             "SECRET_KEY de développement utilisée : définissez SECRET_KEY dans "
             "backend/.env avant toute démonstration."
+        )
+    if settings.is_production and settings.debug:
+        logger.warning(
+            "Environnement production avec DEBUG activé : définissez DEBUG=false "
+            "sur le service déployé."
         )
     init_db()
     logger.info("API QuizMaster prête — documentation : /docs")
@@ -70,6 +77,28 @@ def root() -> dict[str, str]:
 @app.get("/health", tags=["Santé"], summary="Sonde de santé")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+def _base_de_donnees_ok() -> bool:
+    """Vérifie la disponibilité de la base par une requête minimale."""
+    with engine.connect() as connexion:
+        connexion.execute(text("SELECT 1"))
+    return True
+
+
+@app.get("/ready", tags=["Santé"], summary="Prêt à traiter les requêtes (base vérifiée)")
+def ready():
+    """200 si le backend et sa base répondent, 503 sinon.
+
+    Aucune information sensible (identifiants, URL de connexion, clés)
+    n'est exposée : seul l'état binaire de la dépendance est renvoyé.
+    """
+    try:
+        _base_de_donnees_ok()
+    except Exception:  # base injoignable : détail technique réservé aux logs
+        logger.warning("Sonde /ready : base de données injoignable", exc_info=True)
+        return JSONResponse(status_code=503, content={"status": "not_ready", "database": "unavailable"})
+    return {"status": "ready", "database": "ok"}
 
 
 api_router = APIRouter(prefix=settings.api_v1_prefix)

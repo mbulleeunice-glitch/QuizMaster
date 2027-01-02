@@ -22,8 +22,10 @@ clé dans ce fichier.
 ## Protocole
 
 1. Renseigner `GEMINI_API_KEY` dans `backend/.env` (jamais versionné).
-2. Depuis `backend/` : `python scripts/mesurer_ia.py`.
-3. Le script s'arrête proprement si la clé est absente ; il mesure le temps,
+2. Depuis `backend/` : `python scripts/mesurer_ia.py --autorise-reel`.
+   Sans `--autorise-reel`, le script s'arrête immédiatement **sans charger
+   `backend/.env`** (aucune clé utilisée automatiquement).
+3. Le script s'arrête proprement si la clé est absente après autorisation ; il mesure le temps,
    la source (`ai`/`fallback`) et la validité du JSON (5 questions, 4
    propositions, explication, `advice` non vide ≤ 300 caractères — objectif
    visé : 9 JSON valides sur 10).

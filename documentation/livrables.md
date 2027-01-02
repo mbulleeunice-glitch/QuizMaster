@@ -5,8 +5,8 @@
 | Livrable | Statut | Emplacement | Reste à faire |
 |---|---|---|---|
 | APK Android | Fait (debug) : build vérifié, APK copié en local (non versionné) | `livrables/quizmaster-debug.apk`, sortie `android-app/app/build/outputs/apk/debug/` | APK signé release seulement hors dépôt ; test téléphone réel |
-| Code source Android | Fait : module final `android-app/`, parcours complet | `android-app/` | Test téléphone réel |
-| Code source backend | Fait : 98 tests verts | `backend/` | Déploiement effectif |
+| Code source Android | Fait : module final `android-app/`, parcours complet + indicateur de disponibilité/réveil du serveur sur l'accueil (`ServerHealthMonitor`, voir `disponibilite_serveur.md`) | `android-app/` | Test téléphone réel |
+| Code source backend | Fait : 104 tests verts, sondes `/health` et `/ready` | `backend/` | Déploiement effectif |
 | Scripts PostgreSQL (EVINA) | Fait et testé sur PostgreSQL 16 réel (Docker) | `database/creation_postgresql.sql`, copie `livrables/script_creation_bd.sql` | Rejeu sur la base Neon créée par un humain |
 | Documentation technique | Fait | `documentation/architecture.md`, `documentation/base_de_donnees.md`, `documentation/deploiement.md` | — |
 | Documentation du prompt et du format JSON | Fait (résultats de mesure à compléter par le script) | `documentation/prompt_ia.md`, `documentation/metriques_ia.md` | Exécuter `backend/scripts/mesurer_ia.py` avec la clé de l'équipe |

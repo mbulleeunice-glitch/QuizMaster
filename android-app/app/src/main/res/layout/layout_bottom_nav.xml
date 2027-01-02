@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barre de navigation inférieure partagée : Accueil, Statistiques, Profil.
+     Selection et navigation gérées par BottomNav.java. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@color/qm_surface"
+    android:orientation="horizontal"
+    android:paddingTop="6dp" android:paddingBottom="6dp">
+
+    <LinearLayout android:id="@+id/nav_home"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:gravity="center"
+        android:minHeight="@dimen/qm_touch_min" android:orientation="vertical">
+        <ImageView android:id="@+id/nav_home_icon"
+            android:layout_width="24dp" android:layout_height="24dp"
+            android:src="@drawable/ic_home_nav" android:contentDescription="Accueil"/>
+        <TextView android:id="@+id/nav_home_label"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Accueil" android:textSize="@dimen/qm_text_caption"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/nav_stats"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:gravity="center"
+        android:minHeight="@dimen/qm_touch_min" android:orientation="vertical">
+        <ImageView android:id="@+id/nav_stats_icon"
+            android:layout_width="24dp" android:layout_height="24dp"
+            android:src="@drawable/ic_stats_nav" android:contentDescription="Statistiques"/>
+        <TextView android:id="@+id/nav_stats_label"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Statistiques" android:textSize="@dimen/qm_text_caption"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/nav_profile"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:gravity="center"
+        android:minHeight="@dimen/qm_touch_min" android:orientation="vertical">
+        <ImageView android:id="@+id/nav_profile_icon"
+            android:layout_width="24dp" android:layout_height="24dp"
+            android:src="@drawable/ic_profile_nav" android:contentDescription="Profil"/>
+        <TextView android:id="@+id/nav_profile_label"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Profil" android:textSize="@dimen/qm_text_caption"/>
+    </LinearLayout>
+</LinearLayout>

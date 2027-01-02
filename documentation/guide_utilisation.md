@@ -1,5 +1,15 @@
 # Guide d'utilisation — QuizMaster (étudiant)
 
+## 0. L'indicateur de serveur (en haut de l'accueil)
+
+Une pastille et un texte indiquent l'état du serveur : **vert**
+« Serveur opérationnel », **orange** « Réveil du serveur en cours... »
+(avec le temps écoulé : le serveur gratuit se réveille en environ une
+minute), **rouge** « Serveur indisponible », **gris** « Vérification... »
+ou « Pas de connexion Internet » (qui concerne votre appareil, pas le
+serveur). Toucher la zone relance une vérification. Détail technique :
+`documentation/disponibilite_serveur.md`.
+
 ## 1. Créer un compte et se connecter
 
 Ouvrez l'application, touchez « Créer un compte », saisissez nom, e-mail et
@@ -41,7 +51,17 @@ le dernier relevé enregistré sur l'appareil est affiché avec la mention
 « données affichées depuis le cache local » ; le bouton « Réessayer » relance
 la synchronisation.
 
-## 6. Si le serveur met du temps à répondre
+## 6. Mode hors connexion : ce qui fonctionne sans Internet
+
+Disponible hors connexion : l'**historique et les statistiques déjà
+enregistrés** sur l'appareil (cache SQLite local, toujours signalés par la
+mention « données affichées depuis le cache local »). Nécessite Internet :
+l'inscription, la connexion, l'import de cours, la génération de quiz, la
+soumission et toute synchronisation. Un résultat uniquement local n'est
+jamais présenté comme synchronisé avec le serveur ; le bouton
+« Réessayer » relance la synchronisation dès que le réseau revient.
+
+## 7. Si le serveur met du temps à répondre
 
 1. Attendez jusqu'à environ une minute (réveil du serveur gratuit).
 2. Vérifiez votre connexion Internet.

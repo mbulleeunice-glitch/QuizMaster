@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profil : informations du compte renvoyées par le backend, session, version. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="@dimen/qm_space_lg">
+
+            <TextView style="@style/QmTextTitle"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Profil"/>
+
+            <LinearLayout style="@style/QmCard"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/qm_space_md"
+                android:gravity="center_vertical" android:orientation="horizontal">
+
+                <TextView android:id="@+id/profile_avatar"
+                    android:layout_width="@dimen/qm_avatar_size"
+                    android:layout_height="@dimen/qm_avatar_size"
+                    android:background="@drawable/bg_avatar"
+                    android:gravity="center"
+                    android:text="Q" android:textColor="@color/qm_on_brand"
+                    android:textSize="20sp" android:textStyle="bold"/>
+
+                <LinearLayout
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/qm_space_md" android:orientation="vertical">
+
+                    <TextView android:id="@+id/profile_name" style="@style/QmTextSubtitle"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+                    <TextView android:id="@+id/profile_email" style="@style/QmTextCaption"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:id="@+id/profile_version" style="@style/QmTextCaption"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/qm_space_md"/>
+
+            <Button android:id="@+id/logout_btn" style="@style/QmButtonSecondary"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/qm_space_lg" android:text="Se déconnecter"/>
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/layout_bottom_nav"/>
+</LinearLayout>

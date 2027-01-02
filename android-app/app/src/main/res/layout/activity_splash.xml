@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash : dégradé de marque, logo, nom et signature. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_gradient_brand"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/qm_space_lg">
+
+    <ImageView android:id="@+id/splash_logo"
+        android:layout_width="@dimen/qm_logo_size" android:layout_height="@dimen/qm_logo_size"
+        android:src="@drawable/ic_logo_quizmaster" android:contentDescription="Logo QuizMaster"/>
+
+    <TextView
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/qm_space_md"
+        android:text="QuizMaster" android:textColor="@color/qm_on_brand"
+        android:textSize="32sp" android:textStyle="bold"/>
+
+    <TextView
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/qm_space_sm"
+        android:text="@string/app_signature" android:textColor="#BFD9FF"
+        android:textSize="@dimen/qm_text_subtitle"/>
+
+    <ProgressBar
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/qm_space_xl"
+        android:indeterminateTint="@color/qm_cyan"/>
+</LinearLayout>
