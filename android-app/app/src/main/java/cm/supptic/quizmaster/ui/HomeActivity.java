@@ -22,7 +22,7 @@ import cm.supptic.quizmaster.network.ServerHealthMonitor;
 import cm.supptic.quizmaster.util.ApiCallback;
 import cm.supptic.quizmaster.util.BottomNav;
 import cm.supptic.quizmaster.util.ServerAvailability;
-import cm.supptic.quizmaster.util.TokenStore;
+import cm.supptic.quizmaster.util.Session;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
@@ -33,6 +33,8 @@ public class HomeActivity extends AppCompatActivity {
     private final java.util.List<Course> courses = new ArrayList<>();
     private Button upload;
     private ProgressDialog importDialog;
+    private boolean coursesLoaded;
+    private boolean coursesLoading;
 
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
@@ -66,7 +68,7 @@ public class HomeActivity extends AppCompatActivity {
 
         upload.setOnClickListener(v -> picker.launch(new String[]{"*/*"}));
         findViewById(R.id.logout).setOnClickListener(v -> {
-            TokenStore.clear(this);
+            Session.end(this);
             startActivity(new Intent(this, LoginActivity.class));
             finish();
         });
@@ -108,6 +110,8 @@ public class HomeActivity extends AppCompatActivity {
             case ACTIF:
                 texte = "Serveur opérationnel";
                 couleur = getColor(R.color.qm_success);
+                // Premier chargement échoué (réveil, réseau coupé) : on le refait.
+                if (!coursesLoaded) loadCourses();
                 break;
             case REVEIL:
                 texte = "Réveil du serveur en cours..." + (secondes > 0 ? " (" + secondes + " s)" : "");
@@ -174,9 +178,10 @@ public class HomeActivity extends AppCompatActivity {
                 .enqueue(new ApiCallback<Quiz>(this) {
             @Override public void onDone() {
                 compteur.removeCallbacks(tick);
-                dialog.dismiss();
+                close(dialog);
             }
             @Override public void onSuccess(Quiz quiz) {
+                if (isFinishing() || isDestroyed()) return;
                 ArrayList<String> ids = new ArrayList<>(), statements = new ArrayList<>(),
                         options = new ArrayList<>();
                 for (Question question : quiz.questions) {
@@ -197,9 +202,18 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
+    /** Ferme un dialogue sans planter si l'écran a disparu entre-temps. */
+    private void close(ProgressDialog dialog) {
+        if (dialog != null && dialog.isShowing() && !isDestroyed()) dialog.dismiss();
+    }
+
     private void loadCourses() {
+        if (coursesLoading) return;
+        coursesLoading = true;
         ApiClient.get(this).courses().enqueue(new ApiCallback<CourseList>(this) {
+            @Override public void onDone() { coursesLoading = false; }
             @Override public void onSuccess(CourseList list) {
+                coursesLoaded = true;
                 adapter.clear();
                 courses.clear();
                 for (Course c : list.items) {
@@ -244,7 +258,7 @@ public class HomeActivity extends AppCompatActivity {
                 ApiClient.get(this).upload(file, titlePart).enqueue(new ApiCallback<Course>(this) {
                     @Override public void onDone() {
                         upload.setEnabled(true);
-                        if (importDialog != null && importDialog.isShowing()) importDialog.dismiss();
+                        close(importDialog);
                     }
                     @Override public void onSuccess(Course c) {
                         Toast.makeText(HomeActivity.this, "Cours importé", Toast.LENGTH_SHORT).show();
@@ -269,7 +283,7 @@ public class HomeActivity extends AppCompatActivity {
     private void fail(String message) {
         runOnUiThread(() -> {
             upload.setEnabled(true);
-            if (importDialog != null && importDialog.isShowing()) importDialog.dismiss();
+            close(importDialog);
             Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         });
     }

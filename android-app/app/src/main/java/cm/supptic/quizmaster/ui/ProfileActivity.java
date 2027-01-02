@@ -11,7 +11,7 @@ import cm.supptic.quizmaster.model.Models;
 import cm.supptic.quizmaster.network.ApiClient;
 import cm.supptic.quizmaster.util.ApiCallback;
 import cm.supptic.quizmaster.util.BottomNav;
-import cm.supptic.quizmaster.util.TokenStore;
+import cm.supptic.quizmaster.util.Session;
 
 /** Profil : informations du compte fournies par le backend (aucune donnée inventée). */
 public class ProfileActivity extends AppCompatActivity {
@@ -23,7 +23,7 @@ public class ProfileActivity extends AppCompatActivity {
                 "QuizMaster " + BuildConfig.VERSION_NAME);
         BottomNav.bind(this, "profile");
         findViewById(R.id.logout_btn).setOnClickListener(v -> {
-            TokenStore.clear(this);
+            Session.end(this);
             startActivity(new Intent(this, LoginActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK));
             finish();

@@ -5,6 +5,7 @@ import android.content.Intent;
 import java.util.concurrent.TimeUnit;
 import cm.supptic.quizmaster.BuildConfig;
 import cm.supptic.quizmaster.ui.LoginActivity;
+import cm.supptic.quizmaster.util.Session;
 import cm.supptic.quizmaster.util.TokenStore;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -36,11 +37,7 @@ public class ApiClient {
                     request = request.newBuilder().header("Authorization", "Bearer " + token).build();
                 }
                 Response response = chain.proceed(request);
-                if (!open && response.code() == 401) {   // jeton expiré : retour à la connexion
-                    TokenStore.clear(app);
-                    app.startActivity(new Intent(app, LoginActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                }
+                if (!open && response.code() == 401) expireSession(app, token);
                 return response;
             })
             .build();
@@ -51,5 +48,16 @@ public class ApiClient {
             .build()
             .create(ApiService.class);
         return service;
+    }
+
+    /**
+     * Jeton expiré : retour à la connexion, une seule fois même si plusieurs
+     * requêtes échouent ensemble, et sans toucher à une session plus récente.
+     */
+    private static synchronized void expireSession(Context app, String token) {
+        if (token == null || !token.equals(TokenStore.get(app))) return;
+        Session.end(app);
+        app.startActivity(new Intent(app, LoginActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 }

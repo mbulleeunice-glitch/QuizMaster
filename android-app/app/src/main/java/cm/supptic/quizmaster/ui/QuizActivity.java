@@ -8,6 +8,7 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +16,7 @@ import cm.supptic.quizmaster.R;
 import cm.supptic.quizmaster.model.Models;
 import cm.supptic.quizmaster.network.ApiClient;
 import cm.supptic.quizmaster.util.ApiCallback;
+import cm.supptic.quizmaster.util.CorrectionFormatter;
 
 /** Passage du quiz : 5 questions, choix A à D, puis soumission au serveur. */
 public class QuizActivity extends AppCompatActivity {
@@ -28,7 +30,10 @@ public class QuizActivity extends AppCompatActivity {
     private List<String> questionIds;
     private List<String> statements;
     private List<String> flatOptions;
-    private final String[] chosen = new String[5];
+    private static final String STATE_CHOSEN = "chosen";
+    private static final String STATE_CURRENT = "current";
+
+    private String[] chosen;
     private int current = 0;
 
     private TextView counter;
@@ -49,6 +54,7 @@ public class QuizActivity extends AppCompatActivity {
             finish();
             return;
         }
+        chosen = new String[questionIds.size()];
         counter = findViewById(R.id.counter);
         statementView = findViewById(R.id.statement);
         optionsGroup = findViewById(R.id.options);
@@ -59,7 +65,42 @@ public class QuizActivity extends AppCompatActivity {
             findViewById(R.id.source_notice).setVisibility(View.VISIBLE);
         }
         nextButton.setOnClickListener(v -> onNext());
-        display(0);
+        // Retour : question précédente, puis confirmation avant d'abandonner.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                rememberChoice();
+                if (current > 0) display(current - 1); else confirmLeave();
+            }
+        });
+        int start = 0;
+        if (state != null) {   // rotation ou retour après mise en arrière-plan
+            String[] saved = state.getStringArray(STATE_CHOSEN);
+            if (saved != null && saved.length == chosen.length) chosen = saved;
+            start = Math.min(state.getInt(STATE_CURRENT, 0), chosen.length - 1);
+        }
+        display(start);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        if (chosen == null) return;
+        rememberChoice();
+        state.putStringArray(STATE_CHOSEN, chosen);
+        state.putInt(STATE_CURRENT, current);
+    }
+
+    private void rememberChoice() {
+        View selected = optionsGroup.findViewById(optionsGroup.getCheckedRadioButtonId());
+        if (selected != null) chosen[current] = String.valueOf(selected.getTag());
+    }
+
+    private void confirmLeave() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Quitter le quiz ?")
+                .setMessage("Vos réponses ne seront pas enregistrées.")
+                .setPositiveButton("Quitter", (d, w) -> finish())
+                .setNegativeButton("Continuer le quiz", (d, w) -> d.dismiss())
+                .show();
     }
 
     private void display(int index) {
@@ -69,12 +110,17 @@ public class QuizActivity extends AppCompatActivity {
         progress.setMax(questionIds.size());
         progress.setProgress(index + 1);
         statementView.setText(statements.get(index));
+        errorText.setVisibility(View.GONE);
+        // Sans clearCheck, RadioGroup garde l'identifiant de la question
+        // précédente : valider sans choisir ferait planter l'application.
+        optionsGroup.clearCheck();
         optionsGroup.removeAllViews();
         for (int i = 0; i < 4; i++) {
             String entry = flatOptions.get(index * 4 + i);
             RadioButton radio = new RadioButton(this);
             radio.setText(entry.substring(0, 1) + ". " + entry.substring(2));
             radio.setTag(entry.substring(0, 1));
+            radio.setSaveEnabled(false);   // l'état est conservé dans « chosen »
             radio.setTextSize(16f);
             radio.setPadding(24, 24, 24, 24);
             radio.setMinHeight(96);
@@ -97,15 +143,13 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     private void onNext() {
-        int selectedId = optionsGroup.getCheckedRadioButtonId();
-        if (selectedId == -1) {
+        rememberChoice();
+        if (chosen[current] == null) {
             errorText.setText("Choisissez une proposition avant de continuer.");
             errorText.setVisibility(View.VISIBLE);
             return;
         }
         errorText.setVisibility(View.GONE);
-        RadioButton selected = findViewById(selectedId);
-        chosen[current] = String.valueOf(selected.getTag());
         if (current < questionIds.size() - 1) {
             display(current + 1);
         } else {
@@ -115,7 +159,7 @@ public class QuizActivity extends AppCompatActivity {
                     .setMessage("Vos réponses seront transmises et corrigées. "
                             + "Vous ne pourrez plus les modifier.")
                     .setPositiveButton("Valider", (d, w) -> submit())
-                    .setNegativeButton("Revoir mes réponses", (d, w) -> d.dismiss())
+                    .setNegativeButton("Revoir mes réponses", (d, w) -> display(0))
                     .show();
         }
     }
@@ -133,7 +177,21 @@ public class QuizActivity extends AppCompatActivity {
                 .enqueue(new ApiCallback<Models.Result>(this) {
             @Override public void onDone() { nextButton.setEnabled(true); }
             @Override public void onSuccess(Models.Result result) { openResults(result); }
+            @Override public void onResponse(retrofit2.Call<Models.Result> call,
+                                             retrofit2.Response<Models.Result> response) {
+                if (response.code() == 409) {
+                    // Envoi précédent reçu mais réponse perdue : le score est enregistré.
+                    Toast.makeText(QuizActivity.this,
+                            "Ce quiz est déjà enregistré : retrouvez votre score dans l'historique.",
+                            Toast.LENGTH_LONG).show();
+                    startActivity(new Intent(QuizActivity.this, StatisticsActivity.class));
+                    finish();
+                    return;
+                }
+                super.onResponse(call, response);
+            }
             @Override public void onFailure(retrofit2.Call<Models.Result> call, Throwable t) {
+                onDone();   // réactive le bouton pour permettre le réessai
                 Toast.makeText(QuizActivity.this,
                         "Envoi impossible. Vérifiez le réseau, puis réessayez : vos réponses sont conservées.",
                         Toast.LENGTH_LONG).show();
@@ -142,21 +200,13 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     private void openResults(Models.Result result) {
-        StringBuilder text = new StringBuilder();
-        for (Models.Correction correction : result.corrections) {
-            text.append(correction.is_correct ? "✔ Bonne réponse" : "✘ Mauvaise réponse");
-            text.append(" — bonne réponse : ").append(correction.correct_label).append('\n');
-            text.append(correction.explanation).append('\n');
-            if (!correction.is_correct && correction.advice != null && !correction.advice.isEmpty()) {
-                text.append("Conseil : ").append(correction.advice).append('\n');
-            }
-            text.append('\n');
-        }
+        String corrections = CorrectionFormatter.format(
+                result.corrections, questionIds, statements, flatOptions, chosen);
         Intent intent = new Intent(this, ResultsActivity.class);
         intent.putExtra(ResultsActivity.EXTRA_SCORE, result.score);
         intent.putExtra(ResultsActivity.EXTRA_TOTAL, result.total);
         intent.putExtra(ResultsActivity.EXTRA_PERCENTAGE, result.percentage);
-        intent.putExtra(ResultsActivity.EXTRA_CORRECTIONS, text.toString());
+        intent.putExtra(ResultsActivity.EXTRA_CORRECTIONS, corrections);
         startActivity(intent);
         finish();
     }

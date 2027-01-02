@@ -43,7 +43,11 @@ public class LocalCache extends SQLiteOpenHelper {
         values.put("total_attempts", totalAttempts);
         values.put("average_percentage", average);
         values.put("best_percentage", best);
-        values.put("cached_at", java.time.Instant.now().toString());
+        // java.time exige Android 8 ; l'application accepte Android 7 (minSdk 24).
+        java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat(
+                "yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.ROOT);
+        iso.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        values.put("cached_at", iso.format(new java.util.Date()));
         db.replace("statistics_cache", null, values);
         db.delete("history_cache", null, null);
         if (history != null) {
@@ -56,6 +60,14 @@ public class LocalCache extends SQLiteOpenHelper {
                 db.replace("history_cache", null, row);
             }
         }
+        db.close();
+    }
+
+    /** Efface tout : appelé à la déconnexion. */
+    public void clear() {
+        SQLiteDatabase db = getWritableDatabase();
+        db.delete("history_cache", null, null);
+        db.delete("statistics_cache", null, null);
         db.close();
     }
 

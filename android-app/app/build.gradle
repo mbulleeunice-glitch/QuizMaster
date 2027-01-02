@@ -1,4 +1,18 @@
 plugins { id 'com.android.application' }
+
+// URL du serveur modifiable sans toucher au code, par exemple :
+//   gradlew assembleDebug -PapiBaseUrl=http://192.168.1.10:8000/api/v1/
+def apiBaseUrl = { String parDefaut ->
+    def url = (project.findProperty('apiBaseUrl') ?: parDefaut).toString()
+    if (!url.endsWith('/')) url += '/'
+    return '"' + url + '"'
+}
+
+// Signature release : android-app/keystore.properties (jamais versionné).
+def signature = new Properties()
+def fichierSignature = rootProject.file('keystore.properties')
+if (fichierSignature.exists()) fichierSignature.withInputStream { signature.load(it) }
+
 android {
     namespace 'cm.supptic.quizmaster'
     compileSdk 35
@@ -11,16 +25,27 @@ android {
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
+    signingConfigs {
+        if (fichierSignature.exists()) {
+            release {
+                storeFile rootProject.file(signature['storeFile'])
+                storePassword signature['storePassword']
+                keyAlias signature['keyAlias']
+                keyPassword signature['keyPassword']
+            }
+        }
+    }
     buildTypes {
         debug {
             // Émulateur Android : 10.0.2.2 désigne l'hôte de développement.
-            buildConfigField "String", "API_BASE_URL", '"http://10.0.2.2:8000/api/v1/"'
+            buildConfigField "String", "API_BASE_URL", apiBaseUrl('http://10.0.2.2:8000/api/v1/')
         }
         release {
             // URL de production unique (service Render) : à remplacer par
             // l'URL réelle une fois le service créé, voir documentation/deploiement.md.
-            buildConfigField "String", "API_BASE_URL", '"https://quizmaster-backend.onrender.com/api/v1/"'
+            buildConfigField "String", "API_BASE_URL", apiBaseUrl('https://quizmaster-backend.onrender.com/api/v1/')
             minifyEnabled false
+            if (fichierSignature.exists()) signingConfig signingConfigs.release
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

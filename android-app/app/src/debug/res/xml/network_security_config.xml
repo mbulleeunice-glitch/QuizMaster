@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Débogage seulement : serveur local en HTTP, depuis l'émulateur (10.0.2.2)
+     ou un téléphone relié au même Wi-Fi que l'ordinateur. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true"/>
+</network-security-config>
