@@ -14,7 +14,7 @@
 | Rapport de tests | Fait, mis à jour après les tests émulateur du 2027-01-02 | `documentation/rapport_tests.md` | Compléter métriques IA et téléphone réel |
 | Dépôt GitHub | **Fait** : branche poussée et vérifiée sur `origin` (aucune PR créée) | `feature/finalisation-groupe8` sur le distant | Créer la PR depuis `documentation/PR_description.md` après relecture |
 | Description de PR | Préparée, non créée | `documentation/PR_description.md` | Création par un humain après validation |
-| Déploiement Render/Neon | Partiel : préparé (`render.yaml`, scripts), non exécuté | `backend/render.yaml`, `backend/scripts/verifier_deploiement.py`, `documentation/deploiement.md` | Comptes Neon + Render et variables, par un humain |
+| Déploiement Render/Neon | Partiel : préparé (`render.yaml`, scripts), non exécuté | `render.yaml` (racine), `backend/scripts/verifier_deploiement.py`, `documentation/deploiement.md`, `documentation/rapport-deploiement-production.md` | Comptes Neon + Render et variables, par un humain |
 
 Décisions prises à défaut de réponse de l'équipe (à valider) :
 module Android final `android-app/` ; `advice` ajouté au JSON et à la

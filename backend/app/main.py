@@ -33,6 +33,16 @@ async def lifespan(app: FastAPI):
             "Environnement production avec DEBUG activé : définissez DEBUG=false "
             "sur le service déployé."
         )
+    if settings.is_production and settings.secret_key == "dev-secret-a-remplacer-absolument":
+        raise RuntimeError(
+            "SECRET_KEY de développement interdite en production : définissez "
+            "SECRET_KEY dans les variables d'environnement du service."
+        )
+    if settings.is_production and settings.is_sqlite:
+        raise RuntimeError(
+            "DATABASE_URL doit pointer vers PostgreSQL (Neon) en production, "
+            "pas vers SQLite."
+        )
     init_db()
     logger.info("API QuizMaster prête — documentation : /docs")
     yield

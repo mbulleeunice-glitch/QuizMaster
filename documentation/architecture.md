@@ -55,7 +55,7 @@ fausses) → tentative enregistrée → statistiques et historique.
 ## Déploiement
 
 Render plan gratuit + Neon : voir `documentation/deploiement.md`
-(blueprint `backend/render.yaml`, variables, veille du service ~15 min,
+(blueprint `render.yaml` à la racine, variables, veille du service ~15 min,
 premier appel lent, rotation des clés).
 
 ## Limites connues

@@ -26,7 +26,7 @@ copy .env.example .env
 ```
 
 - Mode `mock` (`AI_PROVIDER=mock` dans `.env`) : aucun appel réseau, pour
-  développer et tester (`python -m pytest -q` : 98 tests).
+  développer et tester (`python -m pytest -q` : 104 tests).
 - Mode `gemini` : renseigner `GEMINI_API_KEY` dans `.env` (jamais commité).
   Détails : `backend/README.md`.
 
@@ -44,10 +44,15 @@ HTTPS (URL unique dans `android-app/app/build.gradle`, voir
 ## Production
 
 Backend FastAPI sur Render + PostgreSQL Neon + Gemini côté serveur :
-procédure complète dans `documentation/deploiement.md`. URL de production :
-`https://quizmaster-backend.onrender.com/api/v1/` (à confirmer après création
-du service Render). L'APK de démonstration est copié dans `livrables/`
-lorsque le build réussit (fichier non versionné).
+procédure complète dans `documentation/deploiement.md` (blueprint `render.yaml`
+à la racine du dépôt) et état réel du déploiement dans
+`documentation/rapport-deploiement-production.md`.
+
+- URL de production prévue : `https://quizmaster-backend.onrender.com/api/v1/`
+  (à confirmer après création du service Render, branche
+  `deploy/render-neon-production`).
+- L'APK de démonstration est copié dans `livrables/` lorsque le build
+  réussit (fichier non versionné).
 
 ## Générer l'APK de démonstration
 

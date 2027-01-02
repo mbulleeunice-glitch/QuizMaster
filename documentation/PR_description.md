@@ -28,7 +28,7 @@ factices est supprimé.
   tests `MockTransport` (succès, 429, timeout).
 - **Base** : `database/creation_postgresql.sql` généré des migrations,
   testé sur PostgreSQL 16 réel (Docker) ; `test_migrations.py` vert sur SQLite.
-- **Déploiement** : `backend/render.yaml` (aucun secret, `sync: false`),
+- **Déploiement** : `render.yaml` à la racine (aucun secret, `sync: false`),
   `documentation/deploiement.md`, scripts `verifier_deploiement.py` et
   `mesurer_ia.py` (+ 10 textes de mesure).
 - **Android** (`android-app/`) : génération, quiz 5 questions, résultats avec

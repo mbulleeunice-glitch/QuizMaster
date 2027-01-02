@@ -43,3 +43,13 @@ la zone relance une vérification manuelle.
 
 Limite assumée : l'état « Actif » reflète `/health` (processus joignable).
 La disponibilité complète (base incluse) se vérifie via `/ready`.
+
+## URL distante de production
+
+L'URL de la sonde est déduite de l'unique constante `BuildConfig.API_BASE_URL`
+(`network/ServerHealthMonitor.java`). En build release, l'application sonde
+donc `https://quizmaster-backend.onrender.com/health` (HTTPS, autorisé par
+`network_security_config.xml`). Le monitoring fonctionne sans changement avec
+l'URL distante : un appel peut prendre jusqu'à ~95 s si le service gratuit
+Render est en veille ; les autres appels API utilisent le même réveil.
+Détail du déploiement : `documentation/rapport-deploiement-production.md`.
