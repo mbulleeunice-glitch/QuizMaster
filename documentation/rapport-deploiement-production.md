@@ -48,7 +48,7 @@ Sondes : `GET /health` (processus) et `GET /ready` (processus + PostgreSQL).
 ## 4. Configuration Render
 
 - Blueprint : `render.yaml` à la racine, service `quizmaster-backend`,
-  racine `backend`, plan gratuit, Python 3.12, sonde `/health`.
+  racine `backend`, plan gratuit, Python 3.12.11, sonde `/health`.
 - Build : `pip install -r requirements.txt`
 - Start : `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - Variables : `APP_ENV=production`, `DEBUG=false`, `AI_PROVIDER=gemini`,
@@ -79,7 +79,7 @@ Sondes : `GET /health` (processus) et `GET /ready` (processus + PostgreSQL).
 
 | Contrôle | Résultat |
 |---|---|
-| Tests backend `python -m pytest -q` | 104 réussis |
+| Tests backend `python -m pytest -q` | 112 réussis |
 | SQL Alembic pour PostgreSQL (`alembic upgrade head --sql`) | généré sans erreur |
 | `GET https://quizmaster-backend.onrender.com/health` | HTTP 404 (service absent) |
 | Tests unitaires Android (`testDebugUnitTest`) | 9 tests réussis, 0 échec |

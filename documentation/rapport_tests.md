@@ -6,7 +6,8 @@ que les tests effectivement exécutés dans cet environnement.
 ## 1. Tests automatisés backend (pytest)
 
 - Commande : `python -m pytest -q` (dans `backend/`, `AI_PROVIDER=mock`)
-- Résultat : **104 tests passés, 0 échec** (98 historiques + sondes
+- Résultat : **112 tests passés, 0 échec**, sur SQLite et sur PostgreSQL 16 avec
+  `TEST_DATABASE_URL` (98 historiques + sondes
   `/health`-`/ready` + garde-fou `--autorise-reel` du script de mesure ;
   1 avertissement de dépréciation
   sans rapport avec le projet, dans starlette/anyio).
@@ -151,3 +152,36 @@ ci-dessus (mode mock).
   libre), le snapshot de démarrage de l'AVD locale (8 Go, régénérable,
   sans données de l'équipe) a été supprimé pour permettre le démarrage ;
   l'émulateur est resté instable (voir §3).
+
+## Revue finale du 2027-01-02 : défauts corrigés
+
+Backend, chacun reproduit puis retesté sur PostgreSQL 16 :
+
+| Défaut | Correction |
+|---|---|
+| Cours DOCX en tableaux refusé (« aucun texte exploitable ») | tableaux lus dans l'ordre du document |
+| Erreur 500 si l'IA ou le nom saisi contient un caractère nul ou invalide | caractères retirés avant enregistrement |
+| Explications de plus de 500 caractères rejetées alors que le prompt ne fixait aucune limite (repli inutile sur le secours) | limite annoncée à l'IA |
+| Clé JWT d'exemple du dépôt acceptée en production | démarrage refusé, clé de 32 octets minimum |
+| Connexion à la base occupée pendant tout l'appel à l'IA | connexion rendue avant l'appel ; 60 générations simultanées réussies (mode mock) |
+| URL `postgres://` non convertie | conversion ajoutée |
+
+Android, défauts trouvés à la lecture du code :
+
+| Défaut | Correction |
+|---|---|
+| Plantage en touchant « Suivant » sans choisir, à partir de la question 2 | sélection réinitialisée entre les questions |
+| Bouton œil du mot de passe sans effet | comparaison de la variation complète |
+| Seul le premier cours visible sur l'accueil | liste affichée en entier |
+| Bouton de validation bloqué après une coupure réseau | bouton réactivé, réponses conservées |
+| « Revoir mes réponses » ne permettait pas de revenir | retour à la question 1, touche Retour gérée |
+| Réponses perdues à la rotation | état sauvegardé |
+| Ouverture des statistiques impossible sur Android 7 (`java.time`) | format de date compatible |
+| Statistiques du compte précédent visibles après déconnexion | cache effacé |
+| Correction sans rappel de la question | question, réponse choisie et bonne réponse affichées |
+
+Vérifications : code Android compilé contre l'API Android 23 avec des
+bouchons pour AndroidX, Retrofit et OkHttp, et 12 tests unitaires réussis.
+**Non fait dans cet environnement** : build Gradle complet (assuré par le
+workflow GitHub « Vérification ») et parcours manuel sur émulateur ou
+téléphone après ces corrections.

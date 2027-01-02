@@ -26,7 +26,7 @@ copy .env.example .env
 ```
 
 - Mode `mock` (`AI_PROVIDER=mock` dans `.env`) : aucun appel réseau, pour
-  développer et tester (`python -m pytest -q` : 104 tests).
+  développer et tester (`python -m pytest -q` : 112 tests).
 - Mode `gemini` : renseigner `GEMINI_API_KEY` dans `.env` (jamais commité).
   Détails : `backend/README.md`.
 
@@ -40,6 +40,19 @@ gradlew assembleDebug
 Debug → émulateur `http://10.0.2.2:8000/api/v1/` ; release → service Render
 HTTPS (URL unique dans `android-app/app/build.gradle`, voir
 `documentation/deploiement.md`).
+
+### Tester sur un vrai téléphone
+
+Téléphone et ordinateur sur le même Wi-Fi, backend lancé avec `--host 0.0.0.0` :
+
+```bat
+gradlew assembleDebug -PapiBaseUrl=http://ADRESSE_IP_DU_PC:8000/api/v1/
+```
+
+### APK signé
+
+Créer `android-app/keystore.properties` (jamais versionné) avec `storeFile`,
+`storePassword`, `keyAlias` et `keyPassword`, puis `gradlew assembleRelease`.
 
 ## Production
 

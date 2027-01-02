@@ -42,7 +42,7 @@ factices est supprimé.
 
 ## Résultats des tests (statuts réels)
 
-- Backend : `python -m pytest -q` — **104 tests passés, 0 échec** (dont sondes `/health`/`/ready` et garde-fou anti-clé du script de mesure).
+- Backend : `python -m pytest -q` — **112 tests passés, 0 échec** (dont sondes `/health`/`/ready` et garde-fou anti-clé du script de mesure).
 - Android : `testDebugUnitTest` vert, `assembleDebug` **BUILD SUCCESSFUL**
   (2027-01-01), APK de démonstration non versionné.
 - Tests fonctionnels API (mode mock) : inscription, connexion, imports
@@ -66,7 +66,7 @@ checklist ci-dessous, puis de la fusionner après validation.
 
 ## Checklist pour le relecteur
 
-- [ ] `cd backend && python -m pytest -q` vert (104 tests).
+- [ ] `cd backend && python -m pytest -q` vert (112 tests).
 - [ ] Aucun secret : `git log --all -- backend/.env` vide ; pas de clé dans
       le diff ; `backend/.env`, keystore et APK absents du dépôt.
 - [ ] Contrat à jour : `documentation/contrats_api.md` et
