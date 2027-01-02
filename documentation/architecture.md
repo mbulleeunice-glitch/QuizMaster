@@ -13,9 +13,9 @@ Android (Java/XML, android-app/)
 
 - **Android** (`cm.supptic.quizmaster`) : écrans XML, `ApiService` unique
   (toutes les routes du contrat), jeton JWT dans `TokenStore` envoyé par un
-  intercepteur OkHttp (401 → retour à la connexion), URL de base selon le
-  type de build (`BuildConfig.API_BASE_URL` : émulateur `10.0.2.2` en debug,
-  HTTPS Render en release), délais réseau ≥ 120 s. L'écran d'accueil affiche
+  intercepteur OkHttp (401 → retour à la connexion), URL de base unique
+  (`BuildConfig.API_BASE_URL` : HTTPS Render pour tous les types de build),
+  délais réseau ≥ 120 s. L'écran d'accueil affiche
   un indicateur de disponibilité du backend (pastille + libellé + compteur),
   piloté par la sonde centralisée `ServerHealthMonitor` sur `/health` :
   voir `documentation/disponibilite_serveur.md`.
@@ -50,7 +50,7 @@ fausses) → tentative enregistrée → statistiques et historique.
   (Render), jamais dans l'application ni le dépôt ;
 - validation des fichiers importés (type, taille, texte exploitable),
   ressources vérifiées comme appartenant à l'utilisateur connecté (404 sinon) ;
-- Android : HTTP en clair limité à `10.0.2.2` (débogage), production HTTPS.
+- Android : HTTPS uniquement (URL Render unique), trafic en clair interdit.
 
 ## Déploiement
 

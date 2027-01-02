@@ -1,8 +1,8 @@
 # Guide d'utilisation — QuizMaster (étudiant)
 
-> En production, l'application se connecte au backend Render en HTTPS
-> (`https://quizmaster-backend.onrender.com/api/v1/`). En développement, la
-> version debug se connecte à l'émulateur (`http://10.0.2.2:8000/api/v1/`).
+> L'application se connecte au backend Render en HTTPS
+> (`https://quizmaster-backend-5vsw.onrender.com/api/v1/`), pour tous les types
+> de build.
 
 ## 0. L'indicateur de serveur (en haut de l'accueil)
 

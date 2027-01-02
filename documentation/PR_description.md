@@ -33,8 +33,8 @@ factices est supprimé.
   `mesurer_ia.py` (+ 10 textes de mesure).
 - **Android** (`android-app/`) : génération, quiz 5 questions, résultats avec
   conseils, historique/statistiques, cache SQLite hors connexion signalé,
-  URL `BuildConfig` (debug `10.0.2.2`, release HTTPS unique), délais
-  ≥ 120 s, HTTP clair limité à `10.0.2.2`, tests unitaires DTO/jeton.
+  URL `BuildConfig` unique (HTTPS Render pour tous les builds), délais
+  ≥ 120 s, trafic en clair interdit, tests unitaires DTO/jeton.
 - **Documentation** : contrat et `CHANGELOG_contrat.md` à jour (`advice`,
   `BAD_REQUEST`), `prompt_ia.md`, `metriques_ia.md`, `architecture.md`,
   `guide_utilisation.md`, `rapport_tests.md`, `livrables.md`, README racine

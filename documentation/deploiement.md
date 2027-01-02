@@ -117,11 +117,11 @@ Optionnel pour les démonstrations : un moniteur externe gratuit
 
 Configuration Android (URL du backend) :
 
-- `android-app/app/build.gradle` définit `BuildConfig.API_BASE_URL` par type
-  de build : debug → `http://10.0.2.2:8000/api/v1/` (émulateur local),
-  release → `https://quizmaster-backend.onrender.com/api/v1/` (Render).
-- Si Render attribue un autre nom de service, remplacer l'URL release par
-  l'URL réelle, puis reconstruire.
+- `android-app/app/build.gradle` définit une seule URL dans `defaultConfig` :
+  `BuildConfig.API_BASE_URL` = `https://quizmaster-backend-5vsw.onrender.com/api/v1/`
+  (Render), pour debug comme pour release.
+- Si le nom du service Render change, remplacer cette URL unique, puis
+  reconstruire.
 - Le monitoring de disponibilité (`ServerHealthMonitor`) déduit `/health` de
   cette même constante : il fonctionne avec l'URL distante sans autre
   changement.

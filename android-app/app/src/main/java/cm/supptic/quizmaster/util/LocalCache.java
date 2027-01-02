@@ -43,7 +43,7 @@ public class LocalCache extends SQLiteOpenHelper {
         values.put("total_attempts", totalAttempts);
         values.put("average_percentage", average);
         values.put("best_percentage", best);
-        values.put("cached_at", java.time.Instant.now().toString());
+        values.put("cached_at", currentTimestamp());
         db.replace("statistics_cache", null, values);
         db.delete("history_cache", null, null);
         if (history != null) {
@@ -57,6 +57,14 @@ public class LocalCache extends SQLiteOpenHelper {
             }
         }
         db.close();
+    }
+
+    /** Horodatage ISO 8601 compatible API 24 (java.time exige API 26). */
+    private static String currentTimestamp() {
+        java.text.SimpleDateFormat format = new java.text.SimpleDateFormat(
+                "yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US);
+        format.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        return format.format(new java.util.Date());
     }
 
     /** Renvoie le résumé mis en cache, ou null s'il n'existe pas encore. */
