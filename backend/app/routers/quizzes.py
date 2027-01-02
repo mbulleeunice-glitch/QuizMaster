@@ -122,6 +122,10 @@ def generate_quiz(body: GenerateIn, db: Session = Depends(get_db), user=Depends(
     if course is None:
         raise AppError(404, "Cours introuvable", "NOT_FOUND")
 
+    # Rend la connexion au pool : l'appel à l'IA peut durer une minute et
+    # plusieurs générations simultanées épuiseraient les connexions.
+    db.commit()
+
     try:
         source, questions = generate_questions(course.extracted_text)
     except TextTooShortError as exc:

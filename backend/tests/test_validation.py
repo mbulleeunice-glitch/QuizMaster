@@ -61,3 +61,12 @@ def test_duplicate_options_are_rejected():
     ])
     with pytest.raises(InvalidQuizError):
         parse_and_validate(_payload([q] + [_question() for _ in range(4)]))
+
+def test_characters_refused_by_postgresql_are_removed():
+    import json
+
+    from app.services.ai_client import _mock_response
+
+    data = json.loads(_mock_response())
+    data["questions"][0]["statement"] = "a\x00b\ud800 ?"
+    assert parse_and_validate(json.dumps(data))[0]["statement"] == "ab ?"

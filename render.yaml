@@ -13,7 +13,7 @@ services:
     plan: free
     envVars:
       - key: PYTHON_VERSION
-        value: "3.12"
+        value: "3.12.11" # version complète exigée par Render
       - key: APP_ENV
         value: production
       - key: DEBUG
@@ -27,7 +27,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: SECRET_KEY
-        sync: false
+        generateValue: true # clé aléatoire créée par Render, jamais affichée ici
       - key: GEMINI_API_KEY
         sync: false
       - key: GROQ_API_KEY

@@ -69,3 +69,18 @@ def test_corrupted_file_is_rejected(file_type):
     with pytest.raises(AppError) as error:
         extract_text(b"contenu invalide", file_type)
     assert (error.value.status_code, error.value.code) == (422, "VALIDATION_ERROR")
+
+
+def test_extracts_docx_tables_in_document_order():
+    doc = Document()
+    doc.add_paragraph("Avant")
+    table = doc.add_table(rows=2, cols=2)
+    table.cell(0, 0).merge(table.cell(0, 1)).text = "Protocoles"
+    table.cell(1, 0).text = "TCP"
+    table.cell(1, 1).text = "Orienté connexion"
+    doc.add_paragraph("Après")
+    buffer = BytesIO()
+    doc.save(buffer)
+    assert extract_text(buffer.getvalue(), "docx") == (
+        "Avant\nProtocoles\nTCP | Orienté connexion\nAprès"
+    )

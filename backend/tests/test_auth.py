@@ -174,3 +174,10 @@ def test_unknown_route_uses_error_format(client):
     assert response.status_code == 404
     assert response.json()["code"] == "NOT_FOUND"
     assert set(response.json()) == {"detail", "code"}
+
+
+def test_register_removes_nul_from_name(client):
+    payload = {**USER_PAYLOAD, "full_name": "Evina\x00 Mbaho"}
+    response = client.post(f"{API}/auth/register", json=payload)
+    assert response.status_code == 201
+    assert response.json()["full_name"] == "Evina Mbaho"

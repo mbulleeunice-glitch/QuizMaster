@@ -10,7 +10,12 @@ import tempfile
 from pathlib import Path
 
 _TEST_DIR = Path(tempfile.mkdtemp(prefix="quizmaster-tests-"))
-os.environ["DATABASE_URL"] = f"sqlite:///{(_TEST_DIR / 'test.db').as_posix()}"
+# TEST_DATABASE_URL permet de rejouer la suite sur un PostgreSQL JETABLE (ses
+# tables sont supprimées à chaque test) ; SQLite temporaire sinon.
+os.environ["DATABASE_URL"] = (
+    os.environ.get("TEST_DATABASE_URL")
+    or f"sqlite:///{(_TEST_DIR / 'test.db').as_posix()}"
+)
 os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
 os.environ["ACCESS_TOKEN_EXPIRE_MINUTES"] = "60"
 # Les tests n'appellent jamais Gemini : mode simulé imposé par la suite.

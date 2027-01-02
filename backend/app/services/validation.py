@@ -14,7 +14,10 @@ class InvalidQuizError(Exception):
 def _text(value: Any, field: str, max_len: int | None = None) -> str:
     if not isinstance(value, str) or not value.strip():
         raise InvalidQuizError(f"Champ vide ou invalide : {field}")
-    value = value.strip()
+    # Caractères que PostgreSQL refuse : nul et demi-codets UTF-16 isolés.
+    value = value.replace("\x00", "").encode("utf-8", errors="ignore").decode("utf-8").strip()
+    if not value:
+        raise InvalidQuizError(f"Champ vide ou invalide : {field}")
     if max_len is not None and len(value) > max_len:
         raise InvalidQuizError(f"Champ trop long : {field}")
     return value

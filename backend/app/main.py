@@ -33,10 +33,11 @@ async def lifespan(app: FastAPI):
             "Environnement production avec DEBUG activé : définissez DEBUG=false "
             "sur le service déployé."
         )
-    if settings.is_production and settings.secret_key == "dev-secret-a-remplacer-absolument":
+    if settings.is_production and settings.is_secret_key_weak:
         raise RuntimeError(
-            "SECRET_KEY de développement interdite en production : définissez "
-            "SECRET_KEY dans les variables d'environnement du service."
+            "SECRET_KEY de développement, d'exemple ou trop courte (moins de 32 "
+            "octets) interdite en production : définissez SECRET_KEY dans les "
+            "variables d'environnement du service."
         )
     if settings.is_production and settings.is_sqlite:
         raise RuntimeError(

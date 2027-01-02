@@ -16,6 +16,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # quel que soit le répertoire depuis lequel on lance Uvicorn.
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
+# Valeurs visibles dans le dépôt : n'importe qui pourrait signer des jetons avec.
+EXAMPLE_SECRET_KEYS = {
+    "dev-secret-a-remplacer-absolument",
+    "change-me-with-a-long-random-secret",
+}
+
 
 class Settings(BaseSettings):
     """Paramètres de l'application, surchargeables par variables d'environnement."""
@@ -71,9 +77,14 @@ class Settings(BaseSettings):
     @field_validator("database_url", mode="after")
     @classmethod
     def _normaliser_url_postgres(cls, value: str) -> str:
-        """Neon fournit ``postgresql://`` : SQLAlchemy exige le pilote psycopg."""
-        if value.startswith("postgresql://"):
-            return "postgresql+psycopg://" + value[len("postgresql://"):]
+        """Neon fournit ``postgresql://`` : SQLAlchemy exige le pilote psycopg.
+
+        Les espaces ou sauts de ligne laissés par un copier-coller sont retirés.
+        """
+        value = value.strip()
+        for prefixe in ("postgresql://", "postgres://"):
+            if value.startswith(prefixe):
+                return "postgresql+psycopg://" + value[len(prefixe):]
         return value
 
     @property
@@ -89,6 +100,11 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env.strip().lower() == "production"
+
+    @property
+    def is_secret_key_weak(self) -> bool:
+        """Clé d'exemple publiée dans le dépôt, ou trop courte pour HS256 (32 octets)."""
+        return self.secret_key in EXAMPLE_SECRET_KEYS or len(self.secret_key.encode()) < 32
 
 
 @lru_cache

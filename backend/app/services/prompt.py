@@ -28,7 +28,8 @@ PROMPT_TEMPLATE = """Tu es un enseignant chargé de créer un QCM de révision.
 Règles :
 - Chaque question possède exactement 4 propositions étiquetées A, B, C, D.
 - Une seule proposition est correcte.
-- Chaque question comporte une explication pédagogique de la bonne réponse.
+- Chaque question comporte une explication pédagogique de la bonne réponse,
+  400 caractères maximum.
 - Chaque question comporte un conseil de révision (« advice ») : une seule phrase,
   300 caractères maximum, non vide, qui aide l'étudiant à réviser la notion visée.
 - N'introduis aucune notion absente du texte. Si une notion manque, ne l'utilise pas.

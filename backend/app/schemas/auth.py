@@ -33,7 +33,8 @@ class RegisterRequest(BaseModel):
     @field_validator("full_name")
     @classmethod
     def validate_full_name(cls, value: str) -> str:
-        cleaned = " ".join(value.split())
+        # PostgreSQL refuse le caractère nul dans un texte.
+        cleaned = " ".join(value.replace("\x00", "").split())
         if len(cleaned) < 2:
             raise ValueError("le nom complet est trop court")
         return cleaned

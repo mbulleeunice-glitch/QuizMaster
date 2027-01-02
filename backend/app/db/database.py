@@ -13,7 +13,11 @@ from app.core.config import settings
 
 # SQLite exige check_same_thread=False pour être utilisé depuis les threads
 # de FastAPI/Uvicorn.
-connect_args = {"check_same_thread": False} if settings.is_sqlite else {}
+# PostgreSQL : pas de requêtes préparées côté serveur, incompatibles avec
+# certains pools de connexions (URL « pooler » de Neon, PgBouncer).
+connect_args = (
+    {"check_same_thread": False} if settings.is_sqlite else {"prepare_threshold": None}
+)
 engine = create_engine(
     settings.database_url,
     connect_args=connect_args,
